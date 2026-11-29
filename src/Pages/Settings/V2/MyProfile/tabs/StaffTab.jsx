@@ -46,8 +46,19 @@ const TOOLBAR_BUTTON = "!h-[36px]";
  * own properties. Filter: Roles only. "View team" on a property card opens
  * this tab narrowed to that property (removable chip). Click a row to open
  * the profile; the "⋯" menu holds the other allowed actions.
+ * Manage PG reuses it for one property: `propertyId` scopes the people (and the
+ * invite) to that property; `hidePropertyColumn` / `hidePropertyFilter` drop
+ * the Properties column and the property chip. Defaults keep My profile as is.
  */
-function StaffTab({ viewer, properties, initialPropertyId, onChanged }) {
+function StaffTab({
+  viewer,
+  properties,
+  initialPropertyId,
+  propertyId,
+  hidePropertyColumn = false,
+  hidePropertyFilter = false,
+  onChanged,
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [inviting, setInviting] = useState(false);
@@ -55,7 +66,10 @@ function StaffTab({ viewer, properties, initialPropertyId, onChanged }) {
   const ownProperties = useMemo(() => scopedProperties(viewer, properties), [viewer, properties]);
 
   const load = useCallback(() => listStaff(ownProperties), [ownProperties]);
-  const visible = useCallback((person) => isVisibleToViewer(viewer, person), [viewer]);
+  const visible = useCallback(
+    (person) => isVisibleToViewer(viewer, person) && (!propertyId || person.propertyIds.includes(propertyId)),
+    [viewer, propertyId],
+  );
   const table = useProfileTable({
     load,
     visible,
@@ -181,7 +195,7 @@ function StaffTab({ viewer, properties, initialPropertyId, onChanged }) {
             multiple
             disabled={table.status !== "ready" || roleFilterOptions.length === 0}
           />
-          {propertyFilter.length > 0 && (
+          {propertyFilter.length > 0 && !hidePropertyFilter && (
             <span className="inline-flex h-[36px] items-center gap-[6px] rounded-[var(--ds-radius-sm)] border-[1px] border-solid border-[color:var(--ds-bg-primary)] bg-[var(--ds-bg-primary-subtle)] pl-[10px] pr-[4px] text-[14px] font-medium leading-[20px] text-[color:var(--ds-text-primary)]">
               <DsIcon src={BuildingOfficeIcon} size={16} />
               {propertyNames(propertyFilter, propertiesById).join(", ") || "Property"}
@@ -220,7 +234,7 @@ function StaffTab({ viewer, properties, initialPropertyId, onChanged }) {
 
         <DsDataTable
           caption="Managed staffs"
-          columns={columns}
+          columns={hidePropertyColumn ? columns.filter((column) => column.key !== "properties") : columns}
           rows={table.pageRows}
           rowKey={(person) => person.id}
           status={table.status}
@@ -253,7 +267,7 @@ function StaffTab({ viewer, properties, initialPropertyId, onChanged }) {
       {inviting && (
         <InviteDrawer
           kind="staff"
-          properties={ownProperties}
+          properties={propertyId ? ownProperties.filter((property) => property.id === propertyId) : ownProperties}
           roleOptions={roleOptions.filter((option) => canAssignRole(viewer, option.label))}
           onClose={() => setInviting(false)}
           onInvited={() => {
@@ -273,6 +287,9 @@ StaffTab.propTypes = {
   }).isRequired,
   properties: PropTypes.array.isRequired,
   initialPropertyId: PropTypes.string,
+  propertyId: PropTypes.string,
+  hidePropertyColumn: PropTypes.bool,
+  hidePropertyFilter: PropTypes.bool,
   onChanged: PropTypes.func.isRequired,
 };
 

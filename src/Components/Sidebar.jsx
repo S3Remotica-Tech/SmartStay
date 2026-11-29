@@ -120,9 +120,10 @@ import AddTemplate from "../Pages/Settings/Agreement/AddTemplate";
 import NewInvoice from "../Pages/Bills/NewInvoice";
 import BillTemplates from "../Pages/Settings/BillTemplates/BillTemplates";
 import CustomTooltip from "../Utils/CustomTooltip";
-import { SETTINGS_V2 } from "../DesignSystem/flags";
+import { MANAGE_PG_V2, SETTINGS_V2 } from "../DesignSystem/flags";
 import SettingsShellV2 from "../Pages/Settings/V2/SettingsShellV2";
 import MyProfileV2 from "../Pages/Settings/V2/MyProfileV2";
+import ManagePgV2 from "../Pages/Settings/V2/ManagePg/ManagePgV2";
 
 function Sidebar() {
   // Laptop density (index.css): only the logged-in product, not login/landing.
@@ -787,7 +788,7 @@ function Sidebar() {
               <Route index element={<Navigate to="general" replace />} />
               <Route path="general" element={SETTINGS_V2 ? <MyProfileV2 /> : <SettingGeneral />} />
               <Route path="manage-pg" element={<SettingManage />} />
-              <Route path="manage-pg-new" element={<ManagePg />} />
+              <Route path="manage-pg-new" element={MANAGE_PG_V2 ? <ManagePgV2 /> : <ManagePg />} />
               <Route path="security" element={<SettingSecurity />} />
               <Route path="subscription" element={<SettingSubscription />} />
               <Route path="allplans" element={<AllPlans />} />

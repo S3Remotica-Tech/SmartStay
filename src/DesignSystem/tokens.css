@@ -33,6 +33,8 @@
   --ds-border-strong: #d1d5db;
   --ds-border-focus: #0485f7;
   --ds-border-avatar: rgba(0, 0, 0, 0.08);
+  --ds-border-hover: #9ca3af;
+  --ds-border-danger: #ef4444;
 
   /* Text */
   --ds-text-default: #111827;
@@ -54,6 +56,23 @@
   --ds-neutral-100: #f3f4f6;
   --ds-neutral-700: #374151;
   --ds-danger-50: #fef2f2;
+  --ds-danger-600: #dc2626;
+  --ds-info-50: #eff6ff;
+  --ds-info-600: #2563eb;
+  --ds-violet-50: #f5f3ff;
+  --ds-violet-600: #7c3aed;
+  --ds-neutral-300: #d1d5db;
+
+  /* Manage PG hero (Figma "Hero B" 211:8061): stat tile and the text,
+     glass panel and scrims drawn over the cover photo. */
+  --ds-bg-stat-tile: #edf0ff;
+  --ds-cover-scrim: linear-gradient(180deg, rgba(8, 13, 51, 0.05) 0%, rgba(8, 13, 51, 0.88) 100%);
+  --ds-cover-text: #ffffff;
+  --ds-cover-text-muted: rgba(255, 255, 255, 0.88);
+  --ds-cover-glass: rgba(255, 255, 255, 0.14);
+  --ds-cover-glass-border: rgba(255, 255, 255, 0.25);
+  --ds-cover-track: rgba(255, 255, 255, 0.3);
+  --ds-photo-scrim: rgba(18, 23, 38, 0.45);
 
   /* Radius */
   --ds-radius-sm: 8px;

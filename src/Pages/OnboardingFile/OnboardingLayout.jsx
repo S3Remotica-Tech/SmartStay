@@ -132,6 +132,7 @@ function OnboardingLayout({
   userName,
   onLogout,
   loggingOut,
+  headerAction,
   title,
   subtitle,
   children,
@@ -182,7 +183,8 @@ function OnboardingLayout({
             <div className="lg:hidden">
               <Logo />
             </div>
-            <WelcomeMenu userName={userName} onLogout={onLogout} loggingOut={loggingOut} />
+            {/* headerAction replaces the Welcome / Logout menu (Add property inside the app). */}
+            {headerAction ?? <WelcomeMenu userName={userName} onLogout={onLogout} loggingOut={loggingOut} />}
           </header>
 
           {/* Compact stepper below lg (the left nav is hidden there). */}
@@ -231,8 +233,9 @@ OnboardingLayout.propTypes = {
   maxReachable: PropTypes.number.isRequired,
   onStepSelect: PropTypes.func.isRequired,
   userName: PropTypes.string,
-  onLogout: PropTypes.func.isRequired,
+  onLogout: PropTypes.func,
   loggingOut: PropTypes.bool,
+  headerAction: PropTypes.node,
   title: PropTypes.node.isRequired,
   subtitle: PropTypes.node,
   children: PropTypes.node,

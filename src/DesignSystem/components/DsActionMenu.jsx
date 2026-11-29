@@ -13,7 +13,7 @@ const MENU_WIDTH = 220;
  * item arrays; a divider is drawn before the last group. Keyboard: ↑/↓,
  * Home/End move, Enter activates, Escape closes back to the trigger.
  */
-function DsActionMenu({ groups, onSelect, label }) {
+function DsActionMenu({ groups, onSelect, label, onOpenChange }) {
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -23,6 +23,11 @@ function DsActionMenu({ groups, onSelect, label }) {
     setOpen(false);
     if (focusTrigger) triggerRef.current?.focus();
   };
+
+  // Lets a host (e.g. a hover-only photo menu) stay visible while the menu is open.
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
@@ -154,6 +159,7 @@ DsActionMenu.propTypes = {
   ).isRequired,
   onSelect: PropTypes.func.isRequired,
   label: PropTypes.string.isRequired,
+  onOpenChange: PropTypes.func,
 };
 
 export default DsActionMenu;
