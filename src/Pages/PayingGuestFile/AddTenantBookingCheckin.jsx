@@ -10,6 +10,7 @@ import { useSelector, useDispatch } from "react-redux";
 import Select from "react-select";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import {
   Add,
   AddCircle,
@@ -59,6 +60,8 @@ import {
   GroupHeading,
 
 } from "../../Utils/CustomSelectComponents";
+dayjs.extend(customParseFormat);
+
 const reasonOptions = [
   { value: "maintenance", label: "Maintenance" },
   { value: "others", label: "Others" },
@@ -744,9 +747,14 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
 
   // console.log("DraftTenantDetails", DraftTenantDetails)
 
+  const restoredDraftRef = useRef(null);
+
   useEffect(() => {
 
     if (DraftTenantDetails && !newTenant) {
+      const draftKey = String(DraftTenantDetails?.customerId ?? "draft");
+      if (restoredDraftRef.current === draftKey) return;
+      restoredDraftRef.current = draftKey;
 
       setBookingDate(
         DraftTenantDetails?.bookingInfo?.bookingDate
@@ -2094,7 +2102,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                         Floor <span className="text-red-500 text-xl">*</span>
                       </label>
                       <div data-testid="add-tenant-booking-checkin-floor-select-2" className="contents"><Select
-                        disabled={!joiningDate}
+                        isDisabled={!joiningDate}
                         options={floorOptions}
                         value={
                           floorOptions.find(
@@ -2133,7 +2141,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                         Bed <span className="text-red-500 text-xl">*</span>
                       </label>
                       <div data-testid="add-tenant-booking-checkin-bed-select-2" className="contents"><Select
-                        disabled={!joiningDate}
+                        isDisabled={!joiningDate}
                         options={
                           availableCheckinBed
                             ? availableCheckinBed

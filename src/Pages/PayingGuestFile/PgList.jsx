@@ -1137,6 +1137,6 @@ function PgList() {
   );
 }
 PgList.propTypes = {
-  displaysettings: PropTypes.func.isRequired,
+  displaysettings: PropTypes.func,
 };
 export default withErrorBoundary(PgList);

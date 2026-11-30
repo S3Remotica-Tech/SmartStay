@@ -1,32 +1,46 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoCloseOutline } from "react-icons/io5";
 
 import PropTypes from "prop-types";
+import Select from "react-select";
+import { AddCircle, Trash } from "iconsax-react";
 import ErrorMessage from "../../Components/ErrorMessage";
-import AmenityPlanRows from "./AmenityPlanRows";
 import {
+  BILLING_UNITS,
   buildAmenityPayload,
   createEmptyPlan,
   fieldClass,
   getFormSnapshot,
   labelClass,
+  planSelectStyles,
   toFormPlans,
-  validatePlans,
 } from "./amenityPlanUtils";
+
+const planUnitSelectStyles = {
+  ...planSelectStyles,
+  // The drawer scrolls, so the menu is portalled to <body> above its z-index.
+  menuPortal: (base) => ({ ...base, zIndex: 10001 }),
+};
+
+const planColumnLabel =
+  "font-gilroy text-[11px] font-medium leading-[16px] text-[#99A1AF]";
 
 // Used for both "Add Amenity" and "Edit Amenity" (editDetails present = edit).
 function AddAmenities({ handleClose, hostelid, editDetails }) {
   const state = useSelector((state) => state);
-
+  const isDev = import.meta.env.MODE === "development";
   const dispatch = useDispatch();
   const [amenity, setAmenity] = useState("");
   const [description, setDescription] = useState("");
   const [plans, setPlans] = useState(() => [createEmptyPlan()]);
+  // { [planKey]: { amount: "Enter price" } }
   const [planErrors, setPlanErrors] = useState({});
+  const amenityRef = useRef(null);
+  const priceRefs = useRef({});
   const [isChecked, setIsChecked] = useState(false);
   const [isChangedError, setIsChangedError] = useState("");
   const [initialSnapshot, setInitialSnapshot] = useState(null);
@@ -83,6 +97,20 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
     setIsChangedError("");
   };
 
+  // ---- Pricing plan rows ([{ key, planName, amount, billingUnit }]) ----
+  const updatePlanRow = (key, patch) =>
+    handlePlansChange(
+      plans.map((plan) => (plan.key === key ? { ...plan, ...patch } : plan)),
+    );
+
+  const removePlanRow = (key) => {
+    const remaining = plans.filter((plan) => plan.key !== key);
+    // The last row is cleared instead of removed, so one row is always shown.
+    handlePlansChange(remaining.length ? remaining : [createEmptyPlan()]);
+  };
+
+  const addPlanRow = () => handlePlansChange([...plans, createEmptyPlan()]);
+
   const handleCloseForm = () => {
     handleClose();
 
@@ -98,21 +126,35 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
   const handleSubmit = () => {
     dispatch({ type: "REMOVE_ERROR_AMENITIES_SETTINGS" });
     let isValid = true;
+    const focusedRef = { current: false };
 
     if (!hostelid) {
       setHostelError("Pleae Select a Hostel");
     }
 
+    // Only two checks: amenity name and a price on every plan row.
     if (!amenity?.trim()) {
       setErrorAmenity("Please Enter Amenity");
+      if (!focusedRef.current && amenityRef.current) {
+        amenityRef.current.focus();
+        focusedRef.current = true;
+      }
       isValid = false;
     }
 
-    const planValidation = validatePlans(plans);
-    setPlanErrors(planValidation.errors);
-    if (!planValidation.isValid) {
-      isValid = false;
-    }
+    const nextPlanErrors = {};
+    plans.forEach((plan) => {
+      if (!plan.amount) {
+        nextPlanErrors[plan.key] = { amount: "Enter price" };
+        const priceRef = priceRefs.current[plan.key];
+        if (!focusedRef.current && priceRef) {
+          priceRef.focus();
+          focusedRef.current = true;
+        }
+        isValid = false;
+      }
+    });
+    setPlanErrors(nextPlanErrors);
 
     if (isValid && initialSnapshot) {
       const current = getFormSnapshot({
@@ -135,6 +177,7 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
         proRate: isChecked,
         legacyAmount: Number(editDetails?.amenityAmount) || 0,
       });
+
 
       if (editDetails) {
         dispatch({
@@ -185,7 +228,7 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
             <p className="m-0 font-gilroy text-[14px] leading-[16px] text-[#6A7282]">
               {editDetails
                 ? "Update this amenity and its pricing plans"
-                : "Create a new amenity with optional pricing plans"}
+                : "Create a new amenity with its pricing plans"}
             </p>
           </div>
 
@@ -209,6 +252,7 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
                 Amenity Name <span className="text-[#FB2C36]">*</span>
               </label>
               <input data-testid="add-amenities-amenity-name-input"
+                ref={amenityRef}
                 id="amenity-name"
                 type="text"
                 placeholder="E.g. Laundry Service, Gym Access"
@@ -220,44 +264,141 @@ function AddAmenities({ handleClose, hostelid, editDetails }) {
                 <ErrorMessage message={errorAmenity} type="error" />
               )}
             </div>
-
-            <div className="flex flex-col gap-[10px]">
-              <label htmlFor="amenity-description" className={labelClass}>
-                Description
-              </label>
-              <textarea data-testid="add-amenities-description-textarea"
-                id="amenity-description"
-                rows={2}
-                placeholder="Short description of this amenity (1–2 lines)"
-                value={description}
-                onChange={handleDescriptionChange}
-                className={`${fieldClass("primary")} !h-[58px] py-[9px] resize-none leading-[20px] placeholder:text-[#99A1AF]`}
-              />
-            </div>
+            {isDev &&
+              <div className="flex flex-col gap-[10px]">
+                <label htmlFor="amenity-description" className={labelClass}>
+                  Description
+                </label>
+                <textarea data-testid="add-amenities-description-textarea"
+                  id="amenity-description"
+                  rows={2}
+                  placeholder="Short description of this amenity (1–2 lines)"
+                  value={description}
+                  onChange={handleDescriptionChange}
+                  className={`${fieldClass("primary")} !h-[58px] py-[9px] resize-none leading-[20px] placeholder:text-[#99A1AF]`}
+                />
+              </div>
+            }
           </section>
 
           <section className="flex flex-col gap-[16px]">
             <div className="flex flex-col gap-[4px]">
               <div className="flex items-center gap-[10px]">
                 <h3 className="m-0 font-gilroy text-[16px] font-semibold uppercase leading-[16px] tracking-[0.6px] text-[#222222]">
-                  Pricing Plans
+                  Pricing Plans <span className="text-[#FB2C36]">*</span>
                 </h3>
-                <span className="font-gilroy text-[10px] text-[#99A1AF]">
-                  (Optional)
-                </span>
               </div>
               <p className="m-0 font-gilroy text-[12px] leading-[16px] text-[#6A7282]">
-                Create one or multiple plans for this amenity. Leave empty if no
-                pricing plans are required.
+                Enter a price for each plan.
               </p>
             </div>
 
-            <AmenityPlanRows data-testid="add-amenities-plans-change-input"
-              plans={plans}
-              errors={planErrors}
-              onChange={handlePlansChange}
-            />
+            <div className="flex flex-col gap-[16px]">
+              <div className="hidden sm:flex items-center gap-[8px]">
+                {isDev && (
+                  <span className={`${planColumnLabel} flex-1 min-w-0`}>Plan Name</span>
+                )}
+                <span className={`${planColumnLabel} w-[112px] shrink-0`}>Price</span>
+                {isDev && (
+                  <span className={`${planColumnLabel} w-[128px] shrink-0`}>Billing Unit</span>
+                )}
+                <span className="w-[32px] shrink-0" />
+              </div>
+
+              {plans.map((plan, index) => {
+                const rowErrors = planErrors?.[plan.key] || {};
+                return (
+                  <div key={plan.key}>
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-[8px]">
+                      {isDev && (
+                        <input data-testid={`amenity-plan-rows-plan-name-e-g-standard-input-${plan.key}`}
+                          type="text"
+                          aria-label={`Plan name ${index + 1}`}
+                          placeholder="Plan name (e.g. Standard)"
+                          value={plan.planName}
+                          maxLength={50}
+                          onChange={(e) =>
+                            updatePlanRow(plan.key, {
+                              planName: e.target.value.trimStart().replace(/\s+/g, " "),
+                            })
+                          }
+                          className={`${fieldClass("plan")} basis-full sm:basis-0 sm:flex-1 min-w-0`}
+                        />
+                      )}
+                      <div className="relative w-[112px] shrink-0">
+                        <span className="absolute left-[12px] top-1/2 -translate-y-1/2 font-gilroy text-[14px] text-[#6A7282] pointer-events-none">
+                          ₹
+                        </span>
+                        <input data-testid={`amenity-plan-rows-update-row-input-${plan.key}`}
+                          ref={(el) => {
+                            priceRefs.current[plan.key] = el;
+                          }}
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`Price ${index + 1}`}
+                          placeholder="0"
+                          value={plan.amount}
+                          onChange={(e) => {
+                            if (!/^\d*$/.test(e.target.value)) return;
+                            updatePlanRow(plan.key, { amount: e.target.value });
+                          }}
+                          className={`${fieldClass("plan", !!rowErrors.amount)} !pl-[29px]`}
+                        />
+                      </div>
+
+                      {isDev && (
+                        <>
+                          <div className="w-[128px] shrink-0">
+                            <div data-testid={`amenity-plan-rows-update-row-select-${plan.key}`} className="contents"><Select
+                              aria-label={`Billing unit ${index + 1}`}
+                              options={BILLING_UNITS}
+                              value={BILLING_UNITS.find((u) => u.value === plan.billingUnit)}
+                              onChange={(option) =>
+                                updatePlanRow(plan.key, { billingUnit: option.value })
+                              }
+                              isSearchable={false}
+                              styles={planUnitSelectStyles}
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              menuPlacement="auto"
+                            /></div>
+                          </div>
+
+                          <button data-testid={`amenity-plan-rows-remove-row-btn-${plan.key}`}
+                            type="button"
+                            aria-label={`Remove plan ${index + 1}`}
+                            onClick={() => removePlanRow(plan.key)}
+                            className="group flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[8px] transition-colors hover:bg-[rgba(255,234,234,0.7)]"
+                          >
+                            <Trash
+                              size={14}
+                              className="text-[#6A7282] group-hover:text-[#FF383C]"
+                            />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {rowErrors.amount && (
+                      <ErrorMessage message={rowErrors.amount} type="error" />
+                    )}
+                  </div>
+                );
+              })}
+
+              {isDev && (
+                <button data-testid="amenity-plan-rows-add-new-row-btn"
+                  type="button"
+                  onClick={addPlanRow}
+                  className="flex h-[32px] w-fit items-center justify-center gap-[9px] rounded-[4px] bg-[#F4F6FF] px-[14px] font-gilroy text-[13px] font-medium text-[#1E45E1] transition-colors hover:bg-[#E8ECFF]"
+                >
+                  <AddCircle size={17} color="#1E45E1" />
+                  Add New Row
+                </button>
+              )}
+            </div>
           </section>
+
         </div>
 
         {state.InvoiceList.amnitiessAddError && (

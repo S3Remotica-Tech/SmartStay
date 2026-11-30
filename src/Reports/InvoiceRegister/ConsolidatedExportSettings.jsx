@@ -160,8 +160,17 @@ export const buildConsolidatedExportRequest = (
   scope = {},
   pdfSettings = DEFAULT_EXPORT_PDF_SETTINGS,
   floorIdsByName = new Map(),
+  exportColumns = [],
+  selectedColumnKeys = [],
 ) => {
   const filters = { ...DEFAULT_CONSOLIDATED_FILTERS, ...scope?.filters };
+  // "Choose What to Include": every column in API order, flagged by whether
+  // the user ticked it (locked columns are always selected).
+  const tableColumns = (exportColumns || []).map((column, index) => ({
+    order: index + 1,
+    fieldName: column?.fieldName,
+    isSelected: Boolean(column?.locked) || selectedColumnKeys?.includes(column?.key),
+  }));
   const includeAll = Boolean(scope?.includeAllTenants);
   const groupByFloor = pdfSettings?.groupBy !== EXPORT_GROUP_BY.ROOM_BED;
   // Statuses are already the API's paymentStatus keys (filters.paymentStatus).
@@ -187,6 +196,7 @@ export const buildConsolidatedExportRequest = (
     includeHostelName: Boolean(pdfSettings?.includePropertyAndPeriod),
     // The whole sheet is exported, never one page.
     isPaginated: false,
+    tableColumns: tableColumns?.length ? tableColumns : undefined,
   };
 };
 
@@ -563,9 +573,27 @@ const justify = { left: "flex-start", center: "center", right: "flex-end" };
 // Text wrapper that compensates for html2canvas' text offset (see
 // PDF_TEXT_SHIFT). Every piece of text on the page goes through it.
 function PdfText({ size, children, style }) {
+  // Gilroy draws its own (non-standard) rupee glyph, so the ₹ is set in a
+  // system font that has the standard sign; digits stay in Gilroy.
+  const content =
+    typeof children === "string" && children.includes("₹")
+      ? children.split("₹").flatMap((part, index) =>
+        index === 0
+          ? [part]
+          : [
+            <span
+              key={index}
+              style={{ fontFamily: "Arial, 'Noto Sans', sans-serif", fontWeight: "inherit" }}
+            >
+              ₹
+            </span>,
+            part,
+          ],
+      )
+      : children;
   return (
     <span style={{ position: "relative", top: -PDF_TEXT_SHIFT(size), ...style }}>
-      {children}
+      {content}
     </span>
   );
 }
@@ -1656,6 +1684,8 @@ function ExportSettingsPanel({
       exportScope,
       pdfSettings,
       getFloorIdsByName(register, beds),
+      exportableColumns,
+      exportSettings?.columnKeys,
     );
     pendingRequestRef.current = request;
     setStep(STEP.PREPARING);
