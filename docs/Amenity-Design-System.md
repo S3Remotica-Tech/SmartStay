@@ -34,7 +34,7 @@ hostel guard, "No Changes Detected" on unchanged edit, backend error banner
 | Amenity form | `AddAmenities.jsx`: Name + Amount, right drawer (`max-w-xl`) | Add Amenity: Basic Information (name, description) + Pricing Plans + Cancel/Add | **Extend** same file (Amount becomes plan price) |
 | Amenity list | `SettingAmenities.jsx`: 2-col cards, name, one `₹amount/Month`, pro-rate switch, assign icon, ⋮ Edit/Delete | Cards with status chip, description, plan count, View Details, plan rows, ⋮ Edit/Duplicate/Disable/Delete | **Extend** card in place; keep assign icon + pro-rate switch |
 | Edit form | Same `AddAmenities.jsx` | Same drawer as Add, title "Edit" | **Reuse** (extended) |
-| Pricing plan | Missing | Plan Name / Price / Billing Unit rows, delete row, Add New Row | **New component** `AmenityPlanRows.jsx` |
+| Pricing plan | Missing | Plan Name / Price / Billing Unit rows, delete row, Add New Row | Inline plan rows in `AddAmenities.jsx` |
 | Input field | Tailwind `h-12 border-gray-300 rounded-md` | Input anatomy: 12px radius, hover / focus ring / error / disabled | **Extend** via shared `fieldClass()` |
 | Dropdown | none in form | Select (react-select style) | **New styles** `planSelectStyles` (`Utils/SelectStyles` `CustomStyles` is a 32px filter style that fills blue when selected — can't express a form field) |
 | Error message | `Components/ErrorMessage` | red caption 12px | **Reuse** as-is |
@@ -51,19 +51,20 @@ Overlay (bg-black/50, z-[9999])  — not click-to-close (unchanged, protects typ
    ├─ Body     px 24 py 20, gap 20, scrolls
    │   ├─ BASIC INFORMATION (12/600 uppercase #99A1AF, tracking 0.6)
    │   │    Amenity Name * (primary field 40px) · Description (textarea 58px)
-   │   └─ PRICING PLANS (16/600 uppercase #222) "(Optional)" 10 #99A1AF + helper 12 #6A7282
-   │        <AmenityPlanRows/>
+   │   └─ PRICING PLANS * (16/600 uppercase #222) + helper 12 #6A7282 "Enter a price for each plan."
+   │        plan rows (inline, see 3.2)
    ├─ Error banners (backend error, "No Changes Detected")
    └─ Footer   border-t #F3F4F6: Cancel (outline) · Add Amenity / Save Changes (#1E45E1)
 ```
 States: default, field error (red border + `ErrorMessage`), saving (spinner, button disabled).
 
-### 3.2 Plan rows — `AmenityPlanRows` (new)
-Props: `plans` `[{key, planId?, planName, amount, billingUnit}]`, `errors` `{[key]:{planName?,amount?}}`, `onChange(plans)`.
+### 3.2 Plan rows — inline in `AddAmenities`
+State in `AddAmenities`: `plans` `[{key, planId?, planName, amount, billingUnit}]`, `planErrors` `{[key]:{planName?,amount?}}`, `planListError`.
 Row = `Plan name` (flex, grey filled 36px) · `₹ Price` (112px, digits only) · `Billing Unit`
 react-select (128px; **Monthly / Weekly / One-time**) · trash (32px, red tint on hover).
 - "Add New Row" button (`#F4F6FF`, `#1E45E1` text).
-- Plans are optional: blank rows are ignored; deleting the last row clears it instead of removing it.
+- Validation (in `AddAmenities` `handleSubmit`, set-error + focus style): only "Please Enter Amenity" and "Enter price" on every plan row. Plan names, duplicate names and a price of 0 are not checked; a row with a price but no name saves as "Base price". Deleting the last row clears it instead of removing it.
+- Non-dev builds show only the Price field (Plan Name, Billing Unit, delete, Add New Row are dev-only).
 - Mobile (<640px): column labels hide; plan name takes a full row.
 - Billing menu is portalled to `<body>` (z 10001) so the scrolling drawer doesn't clip it.
 
@@ -147,9 +148,9 @@ plan from `amenityAmount` and are edited as one prefilled row; nothing changes u
 |---|---|
 | `5137:197182` Amenities list / `5137:197273` card | `SettingAmenities.jsx` card block |
 | `5137:198022` / `5137:198836` Add Amenity drawer | `AddAmenities.jsx` |
-| Plan row (`5137:198934`) + Add New Row (`5137:198973`) | `AmenityPlanRows.jsx` |
+| Plan row (`5137:198934`) + Add New Row (`5137:198973`) | plan rows in `AddAmenities.jsx` |
 | `7135:154955` Input anatomy | `fieldClass()` in `amenityPlanUtils.js` |
-| `7137:159937` Select | `planSelectStyles` + react-select in `AmenityPlanRows.jsx` |
+| `7137:159937` Select | `planSelectStyles` + react-select in `AddAmenities.jsx` |
 | Edit Amenity | no separate frame; reuses the Add drawer |
 
 ## 9. Brand colorography (reference only — NOT applied to components yet)

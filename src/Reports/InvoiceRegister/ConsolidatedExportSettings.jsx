@@ -160,8 +160,17 @@ export const buildConsolidatedExportRequest = (
   scope = {},
   pdfSettings = DEFAULT_EXPORT_PDF_SETTINGS,
   floorIdsByName = new Map(),
+  exportColumns = [],
+  selectedColumnKeys = [],
 ) => {
   const filters = { ...DEFAULT_CONSOLIDATED_FILTERS, ...scope?.filters };
+  // "Choose What to Include": every column in API order, flagged by whether
+  // the user ticked it (locked columns are always selected).
+  const tableColumns = (exportColumns || []).map((column, index) => ({
+    order: index + 1,
+    fieldName: column?.fieldName,
+    isSelected: Boolean(column?.locked) || selectedColumnKeys?.includes(column?.key),
+  }));
   const includeAll = Boolean(scope?.includeAllTenants);
   const groupByFloor = pdfSettings?.groupBy !== EXPORT_GROUP_BY.ROOM_BED;
   // Statuses are already the API's paymentStatus keys (filters.paymentStatus).
@@ -187,6 +196,7 @@ export const buildConsolidatedExportRequest = (
     includeHostelName: Boolean(pdfSettings?.includePropertyAndPeriod),
     // The whole sheet is exported, never one page.
     isPaginated: false,
+    tableColumns: tableColumns?.length ? tableColumns : undefined,
   };
 };
 
@@ -1656,6 +1666,8 @@ function ExportSettingsPanel({
       exportScope,
       pdfSettings,
       getFloorIdsByName(register, beds),
+      exportableColumns,
+      exportSettings?.columnKeys,
     );
     pendingRequestRef.current = request;
     setStep(STEP.PREPARING);

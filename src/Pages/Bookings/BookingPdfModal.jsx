@@ -191,9 +191,10 @@ const InvoiceCard = ({ rowData }) => {
   }, [state.InvoiceList?.sharePdfError]);
 
   const pdfDetails = state.InvoiceList?.particularBillsDetails;
+  // particularBillsDetails is null until the invoice loads — don't crash.
   const mappingTableData =
-    pdfDetails.invoiceInfo?.amountSettled?.redeemdList ||
-    pdfDetails.invoiceInfo?.retainerApplied?.redeemdList ||
+    pdfDetails?.invoiceInfo?.amountSettled?.redeemdList ||
+    pdfDetails?.invoiceInfo?.retainerApplied?.redeemdList ||
     [];
 
   // const hasTax = Number(pdfDetails?.invoiceInfo?.taxAmount) > 0;
