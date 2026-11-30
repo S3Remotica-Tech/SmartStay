@@ -14,6 +14,7 @@ import {
 } from "../../../DesignSystem";
 import Logout from "../../../Components/Logout";
 import { PLAN_MOCK } from "./myProfileMock";
+import { BILL_TEMPLATES_V2 } from "../../../DesignSystem/flags";
 
 // Settings layout on Design System v2 (Figma 153:2496): top bar, grouped
 // nav with the plan card + Log out pinned to the bottom, page in <Outlet/>.
@@ -110,7 +111,8 @@ function SettingsShellV2() {
   const [showLogout, setShowLogout] = useState(false);
 
   const lastSegment = location.pathname.split("/").filter(Boolean).pop();
-  const isBillTemplatesNew = location.pathname.endsWith("/bill-templates");
+  // The v2 Bill templates page lives inside the settings menu like every other page.
+  const isBillTemplatesNew = location.pathname.endsWith("/bill-templates") && !BILL_TEMPLATES_V2;
 
   useEffect(() => {
     if (!lastSegment) return;

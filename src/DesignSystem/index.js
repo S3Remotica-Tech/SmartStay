@@ -36,5 +36,8 @@ export { default as DsSettingRow } from "./components/DsSettingRow";
 export { default as DsFileAttachment } from "./components/DsFileAttachment";
 export { default as DsDropzone } from "./components/DsDropzone";
 export { default as DsFormField } from "./components/DsFormField";
+export { default as DsTextarea } from "./components/DsTextarea";
+export { default as DsToggleMatrix } from "./components/DsToggleMatrix";
+export { default as DsChannelIcon } from "./components/DsChannelIcon";
 export { default as DsChoiceChips } from "./components/DsChoiceChips";
 export { default as useDialogFocus } from "./hooks/useDialogFocus";

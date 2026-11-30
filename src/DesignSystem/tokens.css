@@ -43,6 +43,7 @@
   --ds-text-primary: #1e45e1;
   --ds-text-link: #1e45e1;
   --ds-text-danger: #dc2626;
+  --ds-text-disabled: #9ca3af;
   --ds-text-danger-hover: #b91c1c;
   --ds-text-success: #15803d;
   --ds-text-info: #1d4ed8;
@@ -84,6 +85,18 @@
   --ds-shadow-overlay: 0px 12px 32px -4px rgba(16, 24, 40, 0.12),
     0px 4px 8px -2px rgba(16, 24, 40, 0.06);
   --ds-focus-ring: 0 0 0 2px #0485f7;
+  /* Figma Focus/Primary (Textarea 14:86): brand border + 3px soft ring. */
+  --ds-focus-ring-primary: 0 0 0 3px rgba(30, 69, 225, 0.2);
+  /* Message channel logos (DsChannelIcon). */
+  --ds-brand-whatsapp-from: #5ff27b;
+  --ds-brand-whatsapp-to: #1fb855;
+  --ds-brand-sms-from: #3ee0c8;
+  --ds-brand-sms-to: #0d9488;
+  --ds-brand-email-from: #ff7a6b;
+  --ds-brand-email-to: #e2382b;
+  --ds-brand-push-from: #b39bff;
+  --ds-brand-push-to: #7c3aed;
+  --ds-shadow-channel: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(16, 24, 40, 0.14), 0 0 0 1px rgba(16, 24, 40, 0.04);
 
   /* Plan card gradient */
   --ds-gradient-plan: linear-gradient(121deg, #f4fcff 2.3%, #fff6fc 100.84%);

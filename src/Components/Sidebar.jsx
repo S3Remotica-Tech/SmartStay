@@ -120,10 +120,15 @@ import AddTemplate from "../Pages/Settings/Agreement/AddTemplate";
 import NewInvoice from "../Pages/Bills/NewInvoice";
 import BillTemplates from "../Pages/Settings/BillTemplates/BillTemplates";
 import CustomTooltip from "../Utils/CustomTooltip";
-import { MANAGE_PG_V2, SETTINGS_V2 } from "../DesignSystem/flags";
+import { AGREEMENTS_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, ELECTRICITY_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, SETTINGS_V2 } from "../DesignSystem/flags";
 import SettingsShellV2 from "../Pages/Settings/V2/SettingsShellV2";
 import MyProfileV2 from "../Pages/Settings/V2/MyProfileV2";
 import ManagePgV2 from "../Pages/Settings/V2/ManagePg/ManagePgV2";
+import ElectricityV2 from "../Pages/Settings/V2/Electricity/ElectricityV2";
+import BillingRuleV2 from "../Pages/Settings/V2/BillingRule/BillingRuleV2";
+import BillTemplatesV2 from "../Pages/Settings/V2/BillTemplates/BillTemplatesV2";
+import AgreementsV2 from "../Pages/Settings/V2/Agreements/AgreementsV2";
+import NotificationsV2 from "../Pages/Settings/V2/Notifications/NotificationsV2";
 
 function Sidebar() {
   // Laptop density (index.css): only the logged-in product, not login/landing.
@@ -794,30 +799,30 @@ function Sidebar() {
               <Route path="allplans" element={<AllPlans />} />
 
               <Route path="integration" element={<SettingIntergration />} />
-              <Route path="electricity" element={<SettingsElectricityNew />} />
+              <Route path="electricity" element={ELECTRICITY_V2 ? <ElectricityV2 /> : <SettingsElectricityNew />} />
               {/* <Route path="electricity-old" element={<SettingElectricity />} /> */}
-              <Route path="electricity-rule" element={<ElectricityRule />} />
+              <Route path="electricity-rule" element={ELECTRICITY_V2 ? <ElectricityV2 startEditing /> : <ElectricityRule />} />
               {/* <Route path="billing-rule-old" element={<BillingRuleOld />} /> */}
-              <Route path="billing-rule" element={<BillingRule />} />
+              <Route path="billing-rule" element={BILLING_RULE_V2 ? <BillingRuleV2 /> : <BillingRule />} />
 
               <Route
                 path="long-stay-recurring"
-                element={<LongStayRecurringModal />}
+                element={BILLING_RULE_V2 ? <BillingRuleV2 /> : <LongStayRecurringModal />}
               />
-              <Route path="notifications" element={<SettingsNotifications />} />
+              <Route path="notifications" element={NOTIFICATIONS_V2 ? <NotificationsV2 /> : <SettingsNotifications />} />
               <Route
                 path="invoice"
                 element={<SettingInvoice handleFormPage={handleFormPage} />}
               />
 
-              <Route path="bill-templates" element={<BillTemplates />} />
+              <Route path="bill-templates" element={BILL_TEMPLATES_V2 ? <BillTemplatesV2 /> : <BillTemplates />} />
               <Route path="expenses" element={<SettingExpenses />} />
               <Route path="vendor-category" element={<VendorCategory />} />
               <Route path="complaints" element={<SettingCompliance />} />
               <Route path="amenities" element={<SettingAmenities />} />
               <Route path="user" element={<SettingNewUser />} />
               <Route path="role" element={<SettingNewRole />} />
-              <Route path="agreement" element={<SettingAgreement />} />
+              <Route path="agreement" element={AGREEMENTS_V2 ? <AgreementsV2 /> : <SettingAgreement />} />
               <Route path="add-template" element={<AddTemplate />} />
               <Route
                 path="tenant-app-controls"

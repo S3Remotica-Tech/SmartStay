@@ -35,7 +35,8 @@ function DsPageHeader({ title, description, actions, tabs, stickyTabs = false })
   }
 
   return (
-    <div className="flex w-full shrink-0 flex-col gap-[12px] border-b-[1px] border-solid border-[color:var(--ds-border-default)] bg-[var(--ds-bg-surface)] px-[16px] pt-[12px] lg:px-[24px]">
+    // Without tabs the header needs its own bottom padding (the tab row gives it otherwise).
+    <div className={`flex w-full shrink-0 flex-col gap-[12px] border-b-[1px] border-solid border-[color:var(--ds-border-default)] bg-[var(--ds-bg-surface)] px-[16px] pt-[12px] lg:px-[24px] ${tabs ? "" : "pb-[16px]"}`}>
       {heading}
       {tabs}
     </div>

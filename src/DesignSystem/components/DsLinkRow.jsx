@@ -5,7 +5,7 @@ import { DsIcons } from "../icons";
 
 // Figma Profile/Link row (153:2484): opens a rarely used account sub-page.
 // The whole row is the click target.
-function DsLinkRow({ icon, title, badge, description, onClick, last = false, disabled = false }) {
+function DsLinkRow({ icon, iconSize, title, badge, description, onClick, last = false, disabled = false }) {
   return (
     <button
       type="button"
@@ -19,7 +19,7 @@ function DsLinkRow({ icon, title, badge, description, onClick, last = false, dis
       ].join(" ")}
     >
       <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[var(--ds-radius-sm)] bg-[var(--ds-bg-surface-subtle)] transition-colors duration-150 group-hover:bg-[var(--ds-bg-primary-subtle)]">
-        <DsIcon src={icon} />
+        <DsIcon src={icon} size={iconSize} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <span className="flex flex-wrap items-center gap-[8px]">
@@ -42,6 +42,8 @@ function DsLinkRow({ icon, title, badge, description, onClick, last = false, dis
 
 DsLinkRow.propTypes = {
   icon: PropTypes.elementType.isRequired,
+  /** For a plain @heroicons icon: the slot size in px (16 / 18 / 20…). Leave unset for DsIcons. */
+  iconSize: PropTypes.number,
   title: PropTypes.node.isRequired,
   badge: PropTypes.node,
   description: PropTypes.node,

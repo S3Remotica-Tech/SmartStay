@@ -44,7 +44,7 @@ function DsChoiceChips({ name, legend, options, value, multiple = false, onChang
               htmlFor={inputId}
               className={[
                 "relative m-0 flex h-[32px] cursor-pointer items-center gap-[6px] rounded-[var(--ds-radius-full)] border-[1px] border-solid px-[12px] text-[13px] leading-[19px] transition-colors duration-150",
-                "has-[:focus-visible]:shadow-[var(--ds-focus-ring)]",
+                "has-[:focus-visible]:[box-shadow:var(--ds-focus-ring)]",
                 on
                   ? "border-[color:var(--ds-text-primary)] bg-[var(--ds-bg-primary-subtle)] font-medium text-[color:var(--ds-text-primary)]"
                   : "border-[color:var(--ds-border-default)] bg-[var(--ds-bg-surface)] text-[color:var(--ds-text-secondary)] hover:bg-[var(--ds-bg-surface-hover)]",

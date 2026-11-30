@@ -16,6 +16,7 @@ import {
 } from "iconsax-react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import PropTypes from "prop-types";
+import { BILL_TEMPLATES_V2 } from "../../DesignSystem/flags";
 
 function SettingAllPages({ isVisibleSidebar }) {
   const navigate = useNavigate();
@@ -66,7 +67,8 @@ function SettingAllPages({ isVisibleSidebar }) {
   ];
   const isDevelopment = import.meta.env.MODE === "development";
 
-  const isBillTemplatesNew = location.pathname.endsWith("/bill-templates");
+  // The v2 Bill templates page lives inside the settings menu like every other page.
+  const isBillTemplatesNew = location.pathname.endsWith("/bill-templates") && !BILL_TEMPLATES_V2;
 
   const settingsSubMenus = {
     general: [["General", "general"]],

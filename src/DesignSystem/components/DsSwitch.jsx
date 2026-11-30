@@ -23,11 +23,11 @@ function DsSwitch({ id, checked = false, onChange, disabled = false, label }) {
         className={[
           "flex h-[18px] w-[32px] items-center rounded-[var(--ds-radius-full)] p-[2px] transition-colors duration-150",
           checked ? "bg-[var(--ds-bg-primary)]" : "bg-[var(--ds-neutral-300)]",
-          "peer-focus-visible:shadow-[var(--ds-focus-ring)] peer-disabled:opacity-50",
+          "peer-focus-visible:[box-shadow:var(--ds-focus-ring)] peer-disabled:opacity-50",
         ].join(" ")}
       >
         <span
-          className={`size-[14px] rounded-[var(--ds-radius-full)] bg-[var(--ds-bg-surface)] shadow-[var(--ds-shadow-xs)] transition-transform duration-150 ${
+          className={`size-[14px] rounded-[var(--ds-radius-full)] bg-[var(--ds-bg-surface)] [box-shadow:var(--ds-shadow-xs)] transition-transform duration-150 ${
             checked ? "translate-x-[14px]" : "translate-x-[0px]"
           }`}
         />

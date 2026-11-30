@@ -34,6 +34,8 @@ import PropertiesLoadState from "./MyProfile/tabs/PropertiesLoadState";
 import ActivityDrawer from "./MyProfile/profile/ActivityDrawer";
 import useMyProfileViewer from "./MyProfile/hooks/useMyProfileViewer";
 import useTeamCounts from "./MyProfile/hooks/useTeamCounts";
+import MyNotificationsCard from "./Notifications/MyNotificationsCard";
+import { NOTIFICATIONS_V2 } from "../../../DesignSystem/flags";
 import {
   PROFILE_EXTRAS_MOCK,
   ACCOUNT_SETTINGS_MOCK,
@@ -351,6 +353,8 @@ function MyProfileV2() {
                 </ol>
               </DsCard>
             </div>
+
+            {NOTIFICATIONS_V2 && <MyNotificationsCard />}
           </>
         )}
 
