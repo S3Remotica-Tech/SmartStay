@@ -191,7 +191,11 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   const [collectFullRent, setCollectFullRent] = useState(false);
   // const [isOpen, setIsOpen] = useState(true);
   const [customRentEnable, setCustomRentEnable] = useState(false);
-  const [oneTimePayments, setOneTimePayments] = useState([]);
+  // One-time payments feature is paused (UI and handlers are commented out).
+  // Kept as an empty list so payloads/summary still send []; restore the state
+  // (and the draft restore below) when the feature comes back.
+  // const [oneTimePayments, setOneTimePayments] = useState([]);
+  const oneTimePayments = [];
   const [customRent, setCustomRent] = useState("");
   const [customRentEditMode, setCustomRentEditMode] = useState(true);
   // Amenities: { [amenityId]: planKey } ("" until a plan is picked).
@@ -207,16 +211,17 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   } = useHasPermission("Customers");
 
   // const [errorsOneTime, setErrorsOneTime] = useState([]);
-  // const hasGracePeriod =
-  //   state?.Settings?.SettingsBillsGetRecurring?.hasGracePeriod;
+  const hasGracePeriod =
+    state?.Settings?.SettingsBillsGetRecurring?.hasGracePeriod;
 
-  // const gracePeriodDays = Number(
-  //   state?.Settings?.SettingsBillsGetRecurring?.gracePeriod || 0,
-  // );
-  // const joiningDay = dayjs(joiningDate).date();
+  const gracePeriodDays = Number(
+    state?.Settings?.SettingsBillsGetRecurring?.gracePeriod || 0,
+  );
+  const joiningDay = joiningDate ? dayjs(joiningDate).date() : 0;
 
-  // const isGracePeriodApplicable =
-  //   hasGracePeriod && joiningDay <= gracePeriodDays;
+  // Joining within the first N days of the month → full rent for that month.
+  const isGracePeriodApplicable =
+    !!hasGracePeriod && joiningDay > 0 && joiningDay <= gracePeriodDays;
 
   const isjoiningBased =
     state?.Settings?.SettingsBillsGetRecurring?.typeOfBilling ===
@@ -794,16 +799,17 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       setSelectedAmenities(fromAmenityPayload(DraftTenantDetails?.amenities));
       setAmenityProRate(DraftTenantDetails?.amenityProRate ?? true);
       setCustomRent(DraftTenantDetails?.customRent);
-      setOneTimePayments(
-        DraftTenantDetails?.oneTimeDeduction?.map((item) => ({
-          reason_name: item.type || "",
-          reason: item.type || "",
-          amount: item.amount || "",
-          paidAmount: item.paidAmount || 0,
-          showInput: false,
-          customReason: "",
-        })) || [],
-      );
+      // One-time payments feature paused — see oneTimePayments above.
+      // setOneTimePayments(
+      //   DraftTenantDetails?.oneTimeDeduction?.map((item) => ({
+      //     reason_name: item.type || "",
+      //     reason: item.type || "",
+      //     amount: item.amount || "",
+      //     paidAmount: item.paidAmount || 0,
+      //     showInput: false,
+      //     customReason: "",
+      //   })) || [],
+      // );
     } else {
       setBookingDate(null);
       setBookingAmount("");
@@ -1416,42 +1422,39 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   //   ? dayjs(joiningDate).isBefore(dayjs(), "month")
   //   : false;
 
-  // const deductionsTotal = fields?.reduce(
+  // Only used by the Step 2 summary box, which is commented out in the JSX
+  // (Preview Details shows the summary now). Re-enable together with it.
+  // const deductionsTotal = (fields || []).reduce(
+  //   (sum, item) => sum + Number(item.amount || 0),
+  //   0,
+  // );
+  // const oneTimeDeductionTotal = (oneTimePayments || []).reduce(
   //   (sum, item) => sum + Number(item.amount || 0),
   //   0,
   // );
 
-  // const oneTimeDeductionTotal = oneTimePayments?.reduce(
-  //   (sum, item) => sum + Number(item.amount || 0),
-  //   0,
-  // );
-  // const [proRateRent, setProRateRent] = useState(0);
+  // Rent for the rest of the joining month (joining day included), to the rupee.
+  const proRateRent = (() => {
+    if (!joiningDate || !rentAmount) return 0;
+    const date = dayjs(joiningDate);
+    if (!date.isValid()) return 0;
+    const totalDays = date.daysInMonth();
+    const remainingDays = totalDays - date.date() + 1;
+    return Math.round((Number(rentAmount) / totalDays) * remainingDays);
+  })();
 
-  // useEffect(() => {
-  //   if (!joiningDate || !rentAmount) {
-  //     setProRateRent(0);
-  //     return;
-  //   }
-
-  //   const date = dayjs(joiningDate);
-  //   const totalDays = date.daysInMonth();
-  //   const remainingDays = totalDays - date.date() + 1;
-
-  //   const amount = Math.round((Number(rentAmount) / totalDays) * remainingDays);
-
-  //   setProRateRent(amount);
-  // }, [joiningDate, rentAmount, customRentEnable]);
-
-  // const summaryRent =
-  //   customRentEnable && Number(customRent) > 0
-  //     ? Number(customRent)
-  //     : isGracePeriodApplicable
-  //       ? Number(rentAmount || 0)
-  //       : collectFullRent
-  //         ? Number(rentAmount || 0)
-  //         : isjoiningBased
-  //           ? Number(rentAmount || 0)
-  //           : Number(proRateRent || 0);
+  // First-month base rent: custom > grace period / collect full / joining-date
+  // billing (full rent) > pro-rata. Shown on Preview Details (estimate only).
+  const summaryRent =
+    customRentEnable && Number(customRent) > 0
+      ? Number(customRent)
+      : isGracePeriodApplicable
+        ? Number(rentAmount || 0)
+        : collectFullRent
+          ? Number(rentAmount || 0)
+          : isjoiningBased
+            ? Number(rentAmount || 0)
+            : Number(proRateRent || 0);
 
   // const totalSummary =
   //   Number(advanceAmount || 0) +
@@ -1464,6 +1467,26 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   const labelOf = (options, value) =>
     options?.find((option) => String(option.value) === String(value))?.label ||
     "";
+
+  // Preview text for the chosen payment account:
+  // "<account holder name> - <bankName if isBank> / <accountType if isUpi>";
+  // other accounts (cash, card…) show their accountType,
+  // e.g. "mathubala - kvb / UPI", "mathubala - kvb", "jasvika - CASH".
+  const paymentLabel = (value) => {
+    const bank = state.UsersList?.availableBedList?.bankDetails?.find(
+      (item) => String(item?.bankId) === String(value),
+    );
+    if (!bank) return "";
+    const name = String(bank.accountHolderName || "").trim();
+    const detail = [
+      bank.isBank ? bank.bankName : "",
+      bank.isUpi || (!bank.isBank && !bank.isUpi) ? bank.accountType : "",
+    ]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join(" / ");
+    return [name, detail].filter(Boolean).join(" - ");
+  };
 
   const bedLabel = (beds, bedId) =>
     (beds || []).find((bed) => String(bed?.bedId) === String(bedId))?.bedName ||
@@ -1545,7 +1568,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       joiningDate: formatDisplayDate(isBookingTab ? bookingJoiningDate : joiningDate),
       bookingDate: formatDisplayDate(bookingDate),
       bookingAmount,
-      modeOfPayment: labelOf(paymentOptionsV1, modeOfPayment),
+      modeOfPayment: paymentLabel(modeOfPayment),
       transactionId,
       rentAmount,
       advanceAmount: isAdvanceRefused ? "" : advanceAmount,
@@ -1554,24 +1577,16 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       oneTime: formatPayload(oneTimePayments),
       collectFullRent,
       customRent: customRentEnable ? customRent : "",
-      // First-month rent, same rules the form shows (estimate for Preview only).
+      // First-month rent: same rules and amount as summaryRent (estimate only).
       rentMode:
         customRentEnable && Number(customRent) > 0
           ? "custom"
-          : collectFullRent || isjoiningBased
-            ? "full"
-            : "prorated",
-      rentFirst:
-        customRentEnable && Number(customRent) > 0
-          ? Number(customRent)
-          : collectFullRent || isjoiningBased
-            ? Number(rentAmount) || 0
-            : estimateFirstCharge(
-              { billingUnit: "MONTHLY", amount: rentAmount },
-              joiningDate,
-              true,
-              false,
-            ),
+          : isGracePeriodApplicable
+            ? "grace"
+            : collectFullRent || isjoiningBased
+              ? "full"
+              : "prorated",
+      rentFirst: summaryRent,
       amenityProRate,
       amenities: isBookingTab
         ? []
