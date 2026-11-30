@@ -211,6 +211,7 @@ const initialsOf = (name) =>
 const RENT_MODE_LABEL = {
   custom: "Custom rent for the first month",
   full: "Full rent for the first month",
+  grace: "Full rent (joined within the grace period)",
   prorated: "Pro-rated from the joining date",
 };
 
@@ -235,10 +236,10 @@ function TenantPreview({
   const amenities = stay.amenities || [];
 
   const deposit = stay.isAdvanceRefused ? 0 : Number(stay.advanceAmount) || 0;
-  const oneTimeTotal = stay.oneTime.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+  // const oneTimeTotal = stay.oneTime.reduce((sum, c) => sum + Number(c.amount || 0), 0);
   const amenityTotal = amenities.reduce((sum, a) => sum + Number(a.estimate || 0), 0);
   const rentFirst = Number(stay.rentFirst) || 0;
-  const upfront = deposit + rentFirst + amenityTotal + oneTimeTotal;
+  const upfront = deposit + rentFirst + amenityTotal;
 
   return (
     <div className="flex flex-col gap-[16px] font-gilroy">
@@ -256,9 +257,8 @@ function TenantPreview({
           </p>
         </div>
         <span
-          className={`shrink-0 rounded-full px-[12px] py-[4px] font-gilroy text-[12px] font-semibold ${
-            isBooking ? "bg-[#EBEFFF] text-[#1E45E1]" : "bg-[#ECFDF5] text-[#007A55]"
-          }`}
+          className={`shrink-0 rounded-full px-[12px] py-[4px] font-gilroy text-[12px] font-semibold ${isBooking ? "bg-[#EBEFFF] text-[#1E45E1]" : "bg-[#ECFDF5] text-[#007A55]"
+            }`}
         >
           {isBooking ? "Booking" : "Check-in"}
         </span>
@@ -343,6 +343,7 @@ function TenantPreview({
                 sub="Deducted from the deposit"
               />
             ))}
+            {/* One-time payments feature paused (always empty for now).
             {stay.oneTime.map((c) => (
               <ChargeRow
                 key={`ot-${c.type}`}
@@ -351,7 +352,7 @@ function TenantPreview({
                 tone="oneTime"
                 amount={formatMoney(c.amount)}
               />
-            ))}
+            ))} */}
           </ul>
         </Section>
       )}
@@ -429,12 +430,12 @@ function TenantPreview({
                 <span>{formatMoney(amenityTotal)}</span>
               </li>
             )}
-            {oneTimeTotal > 0 && (
+            {/* {oneTimeTotal > 0 && (
               <li className="flex justify-between gap-[12px]">
                 <span className="opacity-90">One-time payments</span>
                 <span>{formatMoney(oneTimeTotal)}</span>
               </li>
-            )}
+            )} */}
           </ol>
         )}
       </div>

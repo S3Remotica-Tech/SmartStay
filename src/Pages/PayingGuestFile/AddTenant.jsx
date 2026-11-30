@@ -674,11 +674,23 @@ function AddTenant({
 
   // Name, mobile, email and (unless "Do it Later") pincode validation.
   const validateStepOne = () => {
-    dispatch({ type: "CLEAR_PHONE_ERROR" });
-    dispatch({ type: "CLEAR_EMAIL_ERROR" });
-
     let hasError = false;
     const focusedRef = { current: false };
+
+    // Server-side errors ("mobile/email already exists") stay until the user
+    // edits that field (handlePhone/handleEmail clear them), and block moving on.
+    if (state.UsersList?.phoneError) {
+      phoneRef.current?.focus();
+      focusedRef.current = true;
+      hasError = true;
+    }
+    if (state.UsersList?.emailError) {
+      if (!focusedRef.current) {
+        emailRef.current?.focus();
+        focusedRef.current = true;
+      }
+      hasError = true;
+    }
 
     if (
       !validateField(
@@ -947,8 +959,13 @@ function AddTenant({
     goToStep(getNextStep(step, isBookingFlow));
   };
 
+  // Step 1 Next saves the draft (so the server can reject a duplicate mobile/email
+  // here); goNext() runs once the save succeeds (see afterDraftPersisted, action "next").
   const handleNextFromStepOne = () => {
-    if (validateStepOne()) goNext();
+    if (nextSaving || formLoading) return;
+    if (!validateStepOne()) return;
+    setNextSaving(true);
+    persistDraft("next");
   };
 
   // Step 3 Next saves the draft first; goNext() runs once the save succeeds
@@ -1194,12 +1211,10 @@ function AddTenant({
       },
     });
   };
-
-
   useEffect(() => {
     if (state.UsersList?.phoneError) {
       setFormLoading(false);
-      dispatch({ type: 'CLEAR_PHONE_ERROR' })
+      // dispatch({ type: 'CLEAR_PHONE_ERROR' })
     }
   }, [state.UsersList?.phoneError]);
 
@@ -1386,6 +1401,7 @@ function AddTenant({
       dispatch({ type: "REMOVE_TENANT_SEARCH_LIST_REDUCER" });
       dispatch({ type: "REMOVE_DRAFT_TENANT_LIST_REDUCER" });
       dispatch({ type: "CLEAR_PHONE_ERROR" });
+      dispatch({ type: "CLEAR_EMAIL_ERROR" });
       dispatch({ type: "REMOVE_NO_TENANT_DRAFT" });
       dispatch({
         type: "USERLIST",
@@ -2229,7 +2245,7 @@ function AddTenant({
                           <div className={TENANT_FOOTER_CLASS}>
                             <button data-testid="add-tenant-save-draft-btn"
                               type="button"
-                              disabled={formLoading}
+                              disabled={formLoading || nextSaving}
                               className={TENANT_BTN_SECONDARY}
                               onClick={handleSaveDraft}
                             >
@@ -2244,11 +2260,20 @@ function AddTenant({
                             </button>
                             <button data-testid="add-tenant-next-btn"
                               type="button"
-                              disabled={formLoading || state.UsersList?.draftClickError}
+                              disabled={formLoading || nextSaving || state.UsersList?.draftClickError}
                               className={TENANT_BTN_PRIMARY}
                               onClick={handleNextFromStepOne}
                             >
-                              Next <ArrowRight color="#FFFFFF" size="16" />
+                              {nextSaving ? (
+                                <>
+                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                  Saving...
+                                </>
+                              ) : (
+                                <>
+                                  Next <ArrowRight color="#FFFFFF" size="16" />
+                                </>
+                              )}
                             </button>
                           </div>
 
