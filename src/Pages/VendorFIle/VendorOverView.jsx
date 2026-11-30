@@ -306,7 +306,7 @@ function VendorOverView({
             </div>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto rounded-md">
+        <div className="flex-1 min-h-0 overflow-y-auto rounded-md">
           {activeTab === "overview" && (
             <VendorDetailsOverview handleSelected={handleSelected} />
           )}
