@@ -436,17 +436,18 @@ function ParticularHostelDetails(props) {
                   className="w-full h-full fade-in border border-[#E6E6E6] rounded-xl min-h-[120px] bg-white"
                 >
 
-                  <div className="flex justify-between items-start bg-white border border-[#E6E6E6] rounded-t-xl p-2.5">
-                    <div className="w-[110px] flex items-center gap-2">
+                  <div className="flex justify-between items-start gap-2 bg-white border border-[#E6E6E6] rounded-t-xl p-2.5">
+                    {/* Full room name: takes the free width and wraps instead of truncating. */}
+                    <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
                       <div
                         data-testid="pg-room-name"
-                        className="text-[14px] font-semibold text-[#222222] truncate"
+                        className="text-[14px] font-semibold text-[#222222] break-words min-w-0"
                         title={room.name}
                       >
                         {room.name}
                       </div>
 
-                      <div className="text-[10px] font-normal text-[#4338CA] bg-[#E0E7FFB2] px-2 py-1 rounded">
+                      <div className="shrink-0 whitespace-nowrap text-[10px] font-normal text-[#4338CA] bg-[#E0E7FFB2] px-2 py-1 rounded">
                         {Array.isArray(state.PgList?.bedList?.[room.id])
                           ? `${state.PgList.bedList[room.id].length} sharing`
                           : "0 sharing"}
@@ -461,7 +462,7 @@ function ParticularHostelDetails(props) {
                           handleShowDots(room.id);
                         }
                       }}
-                      className="relative cursor-pointer"
+                      className="relative shrink-0 cursor-pointer"
                     >
                       <PiDotsThreeOutlineVerticalFill className="h-5 w-5" />
 
