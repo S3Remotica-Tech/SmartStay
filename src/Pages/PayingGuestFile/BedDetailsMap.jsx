@@ -835,7 +835,10 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
         />
       )} */}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 justify-start mx-0 max-h-60 py-1.5 overflow-y-auto show-scrolls overflow-x-hidden gap-x-3 gap-y-4">
+      {/* Inner scroll for rooms with many beds. The reserved / notice / overdue
+          badges sit outside the bed image (-top/-right), so the scroll box gets
+          top and side padding to keep them from being clipped. */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 justify-start mx-0 max-h-60 pt-3 pb-1.5 px-3 overflow-y-auto show-scrolls overflow-x-hidden gap-x-3 gap-y-4">
         {Array.isArray(filteredBeds) && filteredBeds.length > 0 ? (
           filteredBeds.map((bed) => (
             <div
