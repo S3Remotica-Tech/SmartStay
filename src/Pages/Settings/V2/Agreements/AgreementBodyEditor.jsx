@@ -89,11 +89,10 @@ const AgreementBodyEditor = forwardRef(function AgreementBodyEditor({ value, onC
       const selection = window.getSelection();
       if (!selection.rangeCount || !element.contains(selection.anchorNode)) {
         element.focus();
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        range.collapse(false);
-        selection.removeAllRanges();
-        selection.addRange(range);
+        // Caret to the end. Don't use the Range method here: Tailwind scans its name as a utility
+        // class (visibility) and that hides Bootstrap's navbar links on the landing page.
+        selection.selectAllChildren(element);
+        selection.collapseToEnd();
       }
       document.execCommand("insertText", false, text);
       emit();

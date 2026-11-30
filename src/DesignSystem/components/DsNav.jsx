@@ -33,7 +33,9 @@ export function DsNavItem({ icon, label, active = false, tone = "default", onCli
       aria-current={active ? "page" : undefined}
       className={`flex h-[40px] w-full shrink-0 items-center gap-[12px] rounded-[var(--ds-radius-sm)] px-[12px] text-left transition-colors duration-150 ${toneClass}`}
     >
-      {icon && <DsIcon src={icon} />}
+      {/* The icon takes the item's text colour (grey, brand when active, red for danger);
+          `!` beats the colour the DsIcons entry sets inline. */}
+      {icon && <DsIcon src={icon} className="!text-current" />}
       <span className="min-w-0 flex-1 truncate text-[14px] font-medium leading-[20px]">{label}</span>
     </button>
   );

@@ -120,7 +120,7 @@ import AddTemplate from "../Pages/Settings/Agreement/AddTemplate";
 import NewInvoice from "../Pages/Bills/NewInvoice";
 import BillTemplates from "../Pages/Settings/BillTemplates/BillTemplates";
 import CustomTooltip from "../Utils/CustomTooltip";
-import { AGREEMENTS_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, ELECTRICITY_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, SETTINGS_V2 } from "../DesignSystem/flags";
+import { AGREEMENTS_V2, AMENITIES_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, COMPLAINT_TYPES_V2, ELECTRICITY_V2, EXPENSE_CATEGORIES_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, SETTINGS_V2, VENDOR_CATEGORIES_V2 } from "../DesignSystem/flags";
 import SettingsShellV2 from "../Pages/Settings/V2/SettingsShellV2";
 import MyProfileV2 from "../Pages/Settings/V2/MyProfileV2";
 import ManagePgV2 from "../Pages/Settings/V2/ManagePg/ManagePgV2";
@@ -129,6 +129,10 @@ import BillingRuleV2 from "../Pages/Settings/V2/BillingRule/BillingRuleV2";
 import BillTemplatesV2 from "../Pages/Settings/V2/BillTemplates/BillTemplatesV2";
 import AgreementsV2 from "../Pages/Settings/V2/Agreements/AgreementsV2";
 import NotificationsV2 from "../Pages/Settings/V2/Notifications/NotificationsV2";
+import ExpenseCategoriesV2 from "../Pages/Settings/V2/ExpenseCategories/ExpenseCategoriesV2";
+import VendorCategoriesV2 from "../Pages/Settings/V2/ListsCategories/VendorCategoriesV2";
+import ComplaintTypesV2 from "../Pages/Settings/V2/ListsCategories/ComplaintTypesV2";
+import AmenitiesV2 from "../Pages/Settings/V2/Amenities/AmenitiesV2";
 
 function Sidebar() {
   // Laptop density (index.css): only the logged-in product, not login/landing.
@@ -816,10 +820,10 @@ function Sidebar() {
               />
 
               <Route path="bill-templates" element={BILL_TEMPLATES_V2 ? <BillTemplatesV2 /> : <BillTemplates />} />
-              <Route path="expenses" element={<SettingExpenses />} />
-              <Route path="vendor-category" element={<VendorCategory />} />
-              <Route path="complaints" element={<SettingCompliance />} />
-              <Route path="amenities" element={<SettingAmenities />} />
+              <Route path="expenses" element={EXPENSE_CATEGORIES_V2 ? <ExpenseCategoriesV2 /> : <SettingExpenses />} />
+              <Route path="vendor-category" element={VENDOR_CATEGORIES_V2 ? <VendorCategoriesV2 /> : <VendorCategory />} />
+              <Route path="complaints" element={COMPLAINT_TYPES_V2 ? <ComplaintTypesV2 /> : <SettingCompliance />} />
+              <Route path="amenities" element={AMENITIES_V2 ? <AmenitiesV2 /> : <SettingAmenities />} />
               <Route path="user" element={<SettingNewUser />} />
               <Route path="role" element={<SettingNewRole />} />
               <Route path="agreement" element={AGREEMENTS_V2 ? <AgreementsV2 /> : <SettingAgreement />} />

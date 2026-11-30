@@ -16,3 +16,11 @@ export const AGREEMENTS_V2 = import.meta.env.VITE_AGREEMENTS_V2 === "true";
 // Notifications on v2 (Settings → PG configuration → Notifications, plus the
 // Notifications card in My profile): VITE_NOTIFICATIONS_V2=true.
 export const NOTIFICATIONS_V2 = import.meta.env.VITE_NOTIFICATIONS_V2 === "true";
+// Expense categories on v2 (Settings → Lists & categories → Expense category): VITE_EXPENSE_CATEGORIES_V2=true.
+export const EXPENSE_CATEGORIES_V2 = import.meta.env.VITE_EXPENSE_CATEGORIES_V2 === "true";
+// Vendor categories on v2 (Settings → Lists & categories → Vendor categories): VITE_VENDOR_CATEGORIES_V2=true.
+export const VENDOR_CATEGORIES_V2 = import.meta.env.VITE_VENDOR_CATEGORIES_V2 === "true";
+// Complaint types on v2 (Settings → Lists & categories → Complaints category): VITE_COMPLAINT_TYPES_V2=true.
+export const COMPLAINT_TYPES_V2 = import.meta.env.VITE_COMPLAINT_TYPES_V2 === "true";
+// Amenities on v2 (Settings → Lists & categories → Amenities, with the assign-to-tenants drawer): VITE_AMENITIES_V2=true.
+export const AMENITIES_V2 = import.meta.env.VITE_AMENITIES_V2 === "true";

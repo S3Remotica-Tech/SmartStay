@@ -35,6 +35,7 @@ import TenantAmenitiesSection from "./TenantAmenitiesSection";
 import AmountInput from "../../Utils/AmountInput";
 import removeIcon from "../../Assets/Images/New_images/tenant-stepper/remove.svg";
 import {
+  amenitiesBlockingProRate,
   estimateFirstCharge,
   fromAmenityPayload,
   toAmenityPayload,
@@ -1494,8 +1495,13 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       }
       : {};
 
+  // "Prorate charges" is ticked but a ticked amenity doesn't allow proration
+  // (the card shows which ones).
+  const amenityProRateBlocked = () =>
+    amenitiesBlockingProRate(selectedAmenities, hostelAmenities, amenityProRate).length > 0;
+
   const validateCheckinStep = () =>
-    prepareCheckin() !== null && !amenityPlansMissing();
+    prepareCheckin() !== null && !amenityPlansMissing() && !amenityProRateBlocked();
 
   // Step 2 values that belong in a saved draft (merged with the personal details
   // by the parent). Booking and Check-in share the floor / room / bed columns.

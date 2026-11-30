@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import checkIcon from "../../Assets/Images/New_images/tenant-stepper/check-small.svg";
 import { formatPlanPrice } from "../AmenitiesFile/amenityPlanUtils";
-import { isRecurringUnit, useHostelAmenities } from "./tenantAmenityUtils";
+import { amenitiesBlockingProRate, isRecurringUnit, useHostelAmenities } from "./tenantAmenityUtils";
 
 // Step 2 "Amenities (Optional)" card (Figma 7145:163256).
 // The list is the hostel's Settings -> Amenities configuration (AMENITIESLIST,
@@ -96,6 +96,9 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
     const plan = amenity.plans.find((p) => p.key === selected[amenity.amenityId]);
     return plan && isRecurringUnit(plan.billingUnit);
   });
+
+  const notProratable = amenitiesBlockingProRate(selected, amenities, proRate);
+  const notProratableNames = notProratable.map((amenity) => amenity.name).join(", ");
 
   // Figma: "Starts ₹500/month" = the amenity's first configured plan.
   const startsAt = (amenity) => `Starts ${formatPlanPrice(amenity.plans[0])}`;
@@ -219,6 +222,13 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
             are never prorated)
           </span>
         </label>
+      )}
+      {hasRecurring && notProratable.length > 0 && (
+        <span role="alert" className="text-[12px] text-field-error">
+          {notProratable.length === 1
+            ? `${notProratableNames} can't be prorated: Pro-Rate is off for it in Settings → Amenities. Untick Prorate charges, or remove ${notProratableNames}.`
+            : `${notProratableNames} can't be prorated: Pro-Rate is off for them in Settings → Amenities. Untick Prorate charges, or remove them.`}
+        </span>
       )}
     </section>
   );

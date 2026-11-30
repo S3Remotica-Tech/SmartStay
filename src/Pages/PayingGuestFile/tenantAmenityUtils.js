@@ -31,6 +31,8 @@ export const useHostelAmenities = () => {
           amenityId: amenity.amenityId,
           name: amenity.amenityName,
           description: amenity.description || "",
+          // Settings -> Amenities "Pro-Rate" switch: may this amenity be prorated?
+          proRate: Boolean(amenity.proRate),
           plans: getAmenityPlans(amenity).map((plan, index) => ({
             ...plan,
             key: planKeyOf(plan, index),
@@ -39,6 +41,17 @@ export const useHostelAmenities = () => {
         .filter((amenity) => amenity.plans.length > 0);
   }, [list]);
 };
+
+// Ticked amenities on a recurring plan that don't allow proration (their
+// Pro-Rate switch is off in Settings -> Amenities) while "Prorate charges" is
+// ticked. Check-in can't go on until the box is unticked or they are removed.
+export const amenitiesBlockingProRate = (selected, amenities, proRate) =>
+  proRate
+    ? amenities.filter((amenity) => {
+      const plan = amenity.plans.find((p) => p.key === selected?.[amenity.amenityId]);
+      return Boolean(plan) && isRecurringUnit(plan.billingUnit) && !amenity.proRate;
+    })
+    : [];
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
