@@ -573,9 +573,27 @@ const justify = { left: "flex-start", center: "center", right: "flex-end" };
 // Text wrapper that compensates for html2canvas' text offset (see
 // PDF_TEXT_SHIFT). Every piece of text on the page goes through it.
 function PdfText({ size, children, style }) {
+  // Gilroy draws its own (non-standard) rupee glyph, so the ₹ is set in a
+  // system font that has the standard sign; digits stay in Gilroy.
+  const content =
+    typeof children === "string" && children.includes("₹")
+      ? children.split("₹").flatMap((part, index) =>
+        index === 0
+          ? [part]
+          : [
+            <span
+              key={index}
+              style={{ fontFamily: "Arial, 'Noto Sans', sans-serif", fontWeight: "inherit" }}
+            >
+              ₹
+            </span>,
+            part,
+          ],
+      )
+      : children;
   return (
     <span style={{ position: "relative", top: -PDF_TEXT_SHIFT(size), ...style }}>
-      {children}
+      {content}
     </span>
   );
 }

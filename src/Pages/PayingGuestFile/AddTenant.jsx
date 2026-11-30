@@ -244,8 +244,9 @@ function AddTenant({
   const guardianMobileRefs = useRef([]);
 
   const handleGuardianChange = (index, field, value) => {
-    const updated = [...guardians];
-    updated[index][field] = value;
+    const updated = guardians.map((guardian, i) =>
+      i === index ? { ...guardian, [field]: value } : guardian,
+    );
     setGuardians(updated);
 
     setGuardianErrors((prev) => {
@@ -541,7 +542,7 @@ function AddTenant({
       setEmailErrorMessage("");
     } else if (!isValidEmail) {
       setEmailErrorMessage("");
-      setEmailError("Please Enter  Valid Email Id");
+      setEmailError("Please Enter Valid Email ID");
     } else {
       setEmailError("");
       setEmailErrorMessage("");
@@ -707,7 +708,7 @@ function AddTenant({
     )
       hasError = true;
 
-    if (!Phone || Phone.length !== 10) {
+    if (Phone && Phone.length !== 10) {
       setPhoneError("Please enter a valid mobile number");
       if (!focusedRef.current && phoneRef?.current) {
         phoneRef.current.focus();
@@ -728,7 +729,7 @@ function AddTenant({
         focusedRef.current = true;
       }
       hasError = true;
-    } else {
+    } else if (Phone) {
       setPhoneError("");
       setPhoneErrorMessage("");
     }
@@ -1479,8 +1480,8 @@ function AddTenant({
       // Draft may hold one job object (`jobDetails`) or a list (`customerJobs`).
       const draftJobs = Array.isArray(DraftTenantDetails?.jobDetails)
         ? DraftTenantDetails.jobDetails
-        : Array.isArray(DraftTenantDetails?.jobDetails)
-          ? DraftTenantDetails.jobDetails
+        : Array.isArray(DraftTenantDetails?.customerJobs)
+          ? DraftTenantDetails.customerJobs
           : DraftTenantDetails?.jobDetails
             ? [DraftTenantDetails.jobDetails]
             : [];
@@ -2986,14 +2987,8 @@ function AddTenant({
 }
 
 AddTenant.propTypes = {
-  currentItem: PropTypes.func.isRequired,
-  show: PropTypes.func.isRequired,
-  showMenu: PropTypes.func.isRequired,
+  showMenu: PropTypes.bool.isRequired,
   handleClose: PropTypes.func.isRequired,
-  value: PropTypes.func.isRequired,
-  onClick: PropTypes.func.isRequired,
-  setShowAddCustomer: PropTypes.func.isRequired,
-  onclickdata: PropTypes.func.isRequired,
   alreadySaveDraftTenantDetails: PropTypes?.object,
   bookingOnly: PropTypes?.bool,
   onTenantCreated: PropTypes?.func,

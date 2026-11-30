@@ -57,6 +57,7 @@ function AddPg({ show, handleClose, currentItem }) {
   const pgNameRef = useRef(null);
   const countryCodeRef = useRef(null);
   const mobileRef = useRef(null);
+  const emailRef = useRef(null);
   const cityRef = useRef(null);
   const pincodeRef = useRef(null);
   const stateNameRef = useRef(null);
@@ -384,6 +385,7 @@ function AddPg({ show, handleClose, currentItem }) {
     if (email && !emailRegex.test(email)) {
       setEmailError("Please Enter Valid Email Id");
       if (!focused) {
+        emailRef.current?.focus();
         focused = true;
       }
       hasError = true;
@@ -392,7 +394,6 @@ function AddPg({ show, handleClose, currentItem }) {
     if (
       !pgName &&
       !mobile &&
-      !countryCode &&
       !house_no &&
       !street &&
       !landmark &&
@@ -832,6 +833,7 @@ function AddPg({ show, handleClose, currentItem }) {
                   Email ID
                 </Form.Label>
                 <Form.Control data-testid="add-pg-email-id-input" className={fieldClass(!!emailError)}
+                  ref={emailRef}
                   value={email}
                   onChange={handleEmailChange}
                   type="email"
@@ -1126,8 +1128,8 @@ function AddPg({ show, handleClose, currentItem }) {
   );
 }
 AddPg.propTypes = {
-  currentItem: PropTypes.func.isRequired,
+  currentItem: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
   handleClose: PropTypes.func.isRequired,
-  show: PropTypes.func.isRequired,
+  show: PropTypes.bool.isRequired,
 };
 export default AddPg;
