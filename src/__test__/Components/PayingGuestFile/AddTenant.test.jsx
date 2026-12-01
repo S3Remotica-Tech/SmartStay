@@ -1,7 +1,7 @@
 /* eslint-env vitest */
 /* eslint-disable react/prop-types */
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { createStore } from "redux";
@@ -473,5 +473,101 @@ describe("AddTenant editing a saved draft", () => {
     const [update] = ctx.sent("UPDATE_SAVE_DRAFT_SAGA");
     expect(update.payload.customerId).toBe("d7");
     expect(update.payload.request.firstName).toBe("Meena");
+  });
+});
+
+describe("AddTenant scrolls back to the top on every step change", () => {
+  // jsdom has no Element.scrollTo; record which element is scrolled and how.
+  let scrolled;
+  const originalScrollTo = Element.prototype.scrollTo;
+
+  beforeEach(() => {
+    scrolled = [];
+    Element.prototype.scrollTo = vi.fn(function scrollTo(options) {
+      scrolled.push({ element: this, options });
+    });
+  });
+
+  afterEach(() => {
+    Element.prototype.scrollTo = originalScrollTo;
+  });
+
+  const TOP = { top: 0, behavior: "smooth" };
+
+  it("scrolls the form's scroll area (not the page) to the top", () => {
+    renderTenant();
+    expect(scrolled.length).toBeGreaterThan(0);
+    const { element, options } = scrolled[scrolled.length - 1];
+    expect(options).toEqual(TOP);
+    expect(element.className).toContain("overflow-y-auto");
+    expect(element.className).toContain("show-scrolls");
+  });
+
+  it("scrolls to the top when Next on Step 1 moves to Step 2", () => {
+    const ctx = renderTenant();
+    fillStepOne();
+    fireEvent.click(t("add-tenant-next-btn"));
+    const beforeSave = scrolled.length;
+    // saving the draft has not changed the step yet, so nothing scrolls yet
+    expect(scrolled).toHaveLength(beforeSave);
+    ctx.patch({ saveDreaftTenantSuccessCode: 201, draftTenantDetails: { customerId: "c1" } });
+    expect(scrolled.length).toBe(beforeSave + 1);
+    expect(scrolled[scrolled.length - 1].options).toEqual(TOP);
+  });
+
+  it("scrolls to the top when Next on Step 2 moves to Step 3", () => {
+    const ctx = renderTenant();
+    reachStepTwo(ctx);
+    const before = scrolled.length;
+    fireEvent.click(t("step2-next"));
+    expect(scrolled.length).toBe(before + 1);
+    expect(scrolled[scrolled.length - 1].options).toEqual(TOP);
+  });
+
+  it("scrolls to the top when Next on Step 3 moves to the preview", () => {
+    const ctx = renderTenant();
+    reachStepTwo(ctx);
+    fireEvent.click(t("step2-next"));
+    fireEvent.click(t("add-tenant-next-from-step-three-btn"));
+    const before = scrolled.length;
+    ctx.patch({ updateSaveDreaftTenantStatus: 200, UpdateDraftTenantDetails: { customerId: "c1" } });
+    expect(scrolled.length).toBe(before + 1);
+    expect(t("preview-stub")).toBeInTheDocument();
+  });
+
+  it("scrolls to the top when going back through the stepper", () => {
+    const ctx = renderTenant();
+    reachStepTwo(ctx);
+    const before = scrolled.length;
+    fireEvent.click(t("tenant-stepper-step-action-1"));
+    expect(scrolled.length).toBe(before + 1);
+  });
+
+  it("does not scroll when Next is blocked by validation", () => {
+    renderTenant();
+    const before = scrolled.length;
+    fireEvent.click(t("add-tenant-next-btn")); // empty form
+    expect(scrolled).toHaveLength(before);
+  });
+
+  it("scrolls the same area every time", () => {
+    const ctx = renderTenant();
+    reachStepTwo(ctx);
+    fireEvent.click(t("step2-next"));
+    const elements = new Set(scrolled.map((s) => s.element));
+    expect(elements.size).toBe(1);
+  });
+
+  it("no longer scrolls individual step elements into view", () => {
+    const ctx = renderTenant();
+    reachStepTwo(ctx);
+    fireEvent.click(t("step2-next"));
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("copes with a browser that has no Element.scrollTo", () => {
+    Element.prototype.scrollTo = undefined;
+    const ctx = renderTenant();
+    expect(() => reachStepTwo(ctx)).not.toThrow();
   });
 });

@@ -629,7 +629,7 @@ const ConsolidatedReportPage = forwardRef(function ConsolidatedReportPage(
   ref,
 ) {
 
-  console.log("meta", meta)
+  // console.log("meta", meta)
   const layout = PDF_LAYOUT;
   const periodLabel = formatPeriodLabel(meta?.period);
   const scopeLabel = meta?.includeAllTenants
