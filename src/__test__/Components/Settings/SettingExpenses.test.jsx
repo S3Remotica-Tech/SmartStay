@@ -9,7 +9,7 @@ import { renderWithStore, permissionState } from "../../testUtils";
 
 vi.mock("react-toastify", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-vi.mock("../../../Pages/Settings/AddCategory", () => ({
+vi.mock("../../../Pages/Settings/Expense/AddCategory", () => ({
   default: ({ handleCloseForm, editCategory }) => (
     <div data-testid="mock-add-category">
       {editCategory ? `edit ${editCategory.categoryName}` : "add"}
@@ -18,7 +18,7 @@ vi.mock("../../../Pages/Settings/AddCategory", () => ({
   ),
 }));
 
-vi.mock("../../../Pages/Settings/AddSubCategory", () => ({
+vi.mock("../../../Pages/Settings/Expense/AddSubCategory", () => ({
   default: ({ handleCloseForm, AddSubCategory, editSubCategory }) => (
     <div data-testid="mock-add-sub-category">
       {editSubCategory ? `edit ${editSubCategory.subCategoryName}` : `add to ${AddSubCategory.categoryName}`}
@@ -112,14 +112,23 @@ describe("SettingExpenses", () => {
     expect(screen.getByTestId("mock-add-sub-category")).toHaveTextContent("edit Snacks");
   });
 
-  it("opens the category delete dialog; confirm is a disabled Coming Soon button", () => {
+  it("opens the category delete dialog; Delete dispatches the delete saga and shows loading", () => {
     const { store } = setup();
     fireEvent.click(screen.getByTestId("setting-expenses-open-menu-id-icon-1"));
     fireEvent.click(screen.getByTestId("setting-expenses-delete-action-1"));
     expect(screen.getByText("Delete Category?")).toBeInTheDocument();
-    expect(screen.getByTestId("setting-expenses-coming-soon-btn")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("setting-expenses-delete-btn"));
+    expect(store.dispatched.find((a) => a.type === "DELETE_EXPENSE_CATEGORY_SAGA")).toBeDefined();
+    expect(screen.getByTestId("setting-expenses-delete-btn")).toBeDisabled();
+    expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  });
+
+  it("Cancel closes the category delete dialog without dispatching", () => {
+    const { store } = setup();
+    fireEvent.click(screen.getByTestId("setting-expenses-open-menu-id-icon-1"));
+    fireEvent.click(screen.getByTestId("setting-expenses-delete-action-1"));
     fireEvent.click(screen.getByTestId("setting-expenses-cancel-btn"));
-    expect(store.dispatched.find((a) => a.type === "DELETE-EXPENCES-CATEGORY")).toBeUndefined();
+    expect(store.dispatched.find((a) => a.type === "DELETE_EXPENSE_CATEGORY_SAGA")).toBeUndefined();
   });
 
   it("opens the sub category delete dialog", () => {

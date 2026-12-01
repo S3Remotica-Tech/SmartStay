@@ -72,10 +72,18 @@ export async function DeleteVendorCategoryList(category) {
   );
 }
 
-export function DeleteExpencesCategoryList() {
-  new Promise((resolve) => {
-    resolve({ status: 200 });
-  });
+// Delete expense category
+export async function DeleteExpenseCategory(datum) {
+  return await AxiosConfigV2.delete(
+    `/v2/expense/category/${datum.hostelId}/${datum.categoryId}`,
+  );
+}
+
+// Delete expense sub category
+export async function DeleteExpenseSubCategory(datum) {
+  return await AxiosConfigV2.delete(
+    `/v2/expense/subCategory/${datum.hostelId}/${datum.subCategoryId}`,
+  );
 }
 
 export async function Addcomplainttype(type) {

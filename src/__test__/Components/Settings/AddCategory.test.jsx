@@ -2,7 +2,7 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
-import AddCategory from "../../../Pages/Settings/AddCategory";
+import AddCategory from "../../../Pages/Settings/Expense/AddCategory";
 import { renderWithStore } from "../../testUtils";
 
 const setup = (props = {}, extra = {}) =>

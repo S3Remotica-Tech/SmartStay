@@ -11,7 +11,8 @@ import {
   AddExpencesCategory,
   EditExpencesCategory,
   ExpencesCategorylist,
-  DeleteExpencesCategoryList,
+  DeleteExpenseCategory,
+  DeleteExpenseSubCategory,
   Addcomplainttype,
   DeleteVendorCategoryList,
   Complainttypelist,
@@ -534,12 +535,13 @@ function* handleEditSubCategory(params) {
   }
 }
 
-function* handleDeleteExpencescategory(action) {
+function* handleDeleteExpenseCategory(action) {
   try {
-    const response = yield call(DeleteExpencesCategoryList, action.payload);
-    if (response?.status === 200) {
+    const response = yield call(DeleteExpenseCategory, action.payload);
+
+    if (response?.status === 200 || response?.status === 204) {
       yield put({
-        type: "DELETE_EXPENCES",
+        type: "DELETE_EXPENSE_CATEGORY_REDUCER",
         payload: { response: response.data, statusCode: response?.status },
       });
 
@@ -558,7 +560,7 @@ function* handleDeleteExpencescategory(action) {
         padding: "10px",
       };
 
-      toast.success(response.data.message, {
+      toast.success(response?.data?.message || "Deleted Successfully", {
         position: "bottom-center",
         autoClose: 2000,
         hideProgressBar: true,
@@ -569,14 +571,95 @@ function* handleDeleteExpencescategory(action) {
         progress: undefined,
         style: toastStyle,
       });
-    } else {
-      yield put({ type: "ERROR", payload: response?.data?.message });
     }
     if (response) {
       refreshToken(response);
     }
   } catch (error) {
     yield* handleApiError(error);
+    yield put({
+      type: "DELETE_EXPENSE_CATEGORY_ERROR",
+      payload: error?.response?.data || error?.message || "Failed",
+    });
+    toast.error(error?.response?.data || error?.message, {
+      style: {
+        fontFamily: "Gilroy",
+        font: "#000",
+        borderBottom: "5px solid red",
+      },
+      position: "top-right",
+      autoClose: 2000,
+      hideProgressBar: true,
+      closeButton: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+    });
+  }
+}
+
+function* handleDeleteExpenseSubCategory(action) {
+  try {
+    const response = yield call(DeleteExpenseSubCategory, action.payload);
+
+    if (response?.status === 200 || response?.status === 204) {
+      yield put({
+        type: "DELETE_EXPENSE_SUBCATEGORY_REDUCER",
+        payload: { response: response.data, statusCode: response?.status },
+      });
+
+      var toastStyle = {
+        backgroundColor: "#E6F6E6",
+        color: "black",
+        width: "100%",
+        borderRadius: "60px",
+        height: "20px",
+        fontFamily: "Gilroy",
+        fontWeight: 600,
+        fontSize: 14,
+        textAlign: "start",
+        display: "flex",
+        alignItems: "center",
+        padding: "10px",
+      };
+
+      toast.success(response?.data?.message || "Deleted Successfully", {
+        position: "bottom-center",
+        autoClose: 2000,
+        hideProgressBar: true,
+        closeButton: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        style: toastStyle,
+      });
+    }
+    if (response) {
+      refreshToken(response);
+    }
+  } catch (error) {
+    yield* handleApiError(error);
+    yield put({
+      type: "DELETE_EXPENSE_SUBCATEGORY_ERROR",
+      payload: error?.response?.data || error?.message || "Failed",
+    });
+    toast.error(error?.response?.data || error?.message, {
+      style: {
+        fontFamily: "Gilroy",
+        font: "#000",
+        borderBottom: "5px solid red",
+      },
+      position: "top-right",
+      autoClose: 2000,
+      hideProgressBar: true,
+      closeButton: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+    });
   }
 }
 
@@ -2273,7 +2356,11 @@ function* SettingsSaga() {
   yield takeEvery("EXPENCES-CATEGORY-LIST", handleCategorylist);
   yield takeEvery("EXPENCES-CATEGORY-ADD", handleCategoryAdd);
   yield takeEvery("EDIT_EXPENCES_CATEGORY", handleEditCategory);
-  yield takeEvery("DELETE-EXPENCES-CATEGORY", handleDeleteExpencescategory);
+  yield takeEvery("DELETE_EXPENSE_CATEGORY_SAGA", handleDeleteExpenseCategory);
+  yield takeEvery(
+    "DELETE_EXPENSE_SUBCATEGORY_SAGA",
+    handleDeleteExpenseSubCategory,
+  );
   yield takeEvery("COMPLAINT-TYPE-LIST", handleComplainttypelist);
   yield takeEvery("COMPLAINT-TYPE-ADD", handleComplaintTypeAdd);
   yield takeEvery("COMPLAINT-TYPE-EDIT", handleComplaintTypeEdit);
