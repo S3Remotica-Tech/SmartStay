@@ -3,13 +3,13 @@ import React, { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { CloseCircle } from "iconsax-react";
-import ErrorMessage from "../../Components/ErrorMessage";
+import ErrorMessage from "../../../Components/ErrorMessage";
 import PropTypes from "prop-types";
 import {
   fieldClass,
   fieldLabelClass,
   fieldRequiredClass,
-} from "../../Utils/FieldStyles";
+} from "../../../Utils/FieldStyles";
 
 
 function AddSubCategory({

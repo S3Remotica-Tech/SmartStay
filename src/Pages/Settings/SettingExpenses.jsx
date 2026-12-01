@@ -4,16 +4,17 @@ import { useDispatch, useSelector } from "react-redux";
 
 import Editbtn from "../../Assets/Images/Edit-blue.png";
 import Closebtn from "../../Assets/Images/Delete_red.png";
-import Modal from "react-bootstrap/Modal";
 
 import "../../Pages/Settings/Settingexpense.css";
 import PropTypes from "prop-types";
 import { AddCircle } from "iconsax-react";
 
 import { useHasPermission } from "../../Utils/Permission";
-import AddCategory from "../Settings/AddCategory";
+import AddCategory from "./Expense/AddCategory";
 import { toast } from "react-toastify";
-import AddSubCategory from "../Settings/AddSubCategory";
+import AddSubCategory from "./Expense/AddSubCategory";
+import DeleteExpenseCategory from "./Expense/DeleteExpenseCategory";
+import DeleteExpenseSubCategory from "./Expense/DeleteExpenseSubCategory";
 import withErrorBoundary from "../../Hoc/WithErrorBountry";
 import { PiDotsThreeOutlineVerticalFill } from "react-icons/pi";
 
@@ -32,14 +33,14 @@ function SettingExpenses() {
   const [showform, setShowForm] = useState(false);
   const [hoveredSubId, setHoveredSubId] = useState(null);
 
-  const [showModal, setShowModal] = useState(false);
+  const [showDeleteCategory, setShowDeleteCategory] = useState(false);
+  const [showDeleteSubCategory, setShowDeleteSubCategory] = useState(false);
   const [subCategoryDetails, setSubCategoryDetails] = useState("");
   const [deleteCategoryId, setDeleteCategoryId] = useState("");
   const [loading, setLoading] = useState(false);
   const [expensesFilterddata, setExpensesFilterddata] = useState([]);
   const [expensescurrentPage, setExpensescurrentPage] = useState(1);
   const [deletesubcatItems, setDeleteSubCatItems] = useState("");
-  const [deletesubcat, setDeleteSubCat] = useState(false);
 
   const {
     canWriteModule: canWriteExpense,
@@ -109,38 +110,19 @@ function SettingExpenses() {
 
   const handleDeleteExpensesCategory = (item) => {
     setDeleteCategoryId(item.categoryId);
-    setShowModal(true);
+    setShowDeleteCategory(true);
   };
 
   const handleDeleteSubCategory = (item) => {
     setDeleteSubCatItems(item);
-    setShowModal(true);
-    setDeleteSubCat(true);
-  };
-
-  const confirmDelete = () => {
-    if (deletesubcatItems && deletesubcat) {
-      dispatch({
-        type: "DELETE-EXPENCES-CATEGORY",
-        payload: {
-          cat_id: deletesubcatItems.cat_id,
-          subcat_id: deletesubcatItems.subCategoryId,
-        },
-      });
-    } else {
-      dispatch({
-        type: "DELETE-EXPENCES-CATEGORY",
-        payload: {
-          cat_id: deleteCategoryId,
-        },
-      });
-    }
-    setShowModal(false);
+    setShowDeleteSubCategory(true);
   };
 
   const cancelDelete = () => {
-    setShowModal(false);
-    setDeleteSubCat("");
+    setShowDeleteCategory(false);
+    setShowDeleteSubCategory(false);
+    setDeleteCategoryId("");
+    setDeleteSubCatItems("");
   };
 
   useEffect(() => {
@@ -194,7 +176,8 @@ function SettingExpenses() {
     if (
       state.Settings.addexpencesStatuscode === 201 ||
       state.Settings.editexpencesStatuscode === 200 ||
-      state.Settings.deleteexpencesStatusCode === 200 ||
+      [200, 204].includes(state.Settings.deleteExpenseCategoryStatusCode) ||
+      [200, 204].includes(state.Settings.deleteExpenseSubCategoryStatusCode) ||
       state.Settings.editExpencesSubCategoryStatuscode === 200
     ) {
       setShowForm(false);
@@ -216,7 +199,6 @@ function SettingExpenses() {
         dispatch({ type: "CLEAR_ADD_EXPENCES_STATUS_CODE" });
         dispatch({ type: "REMOVE-EDIT-EXPENCES-SUB-CATEGORY" });
         dispatch({ type: "CLEAR_EDITEXPENCES_CATEGORY_STATUS_CODE" });
-        dispatch({ type: "CLEAR_DELETE_EXPENCES_STATUS_CODE" });
       }, 1000);
     }
   }, [
@@ -224,7 +206,8 @@ function SettingExpenses() {
     state.Settings.editExpencesSubCategoryStatuscode,
     state.Settings.addexpencesStatuscode,
     state.Settings.editexpencesStatuscode,
-    state.Settings.deleteexpencesStatusCode,
+    state.Settings.deleteExpenseCategoryStatusCode,
+    state.Settings.deleteExpenseSubCategoryStatusCode,
   ]);
 
   // const [options, setOptions] = useState([]);
@@ -536,42 +519,21 @@ function SettingExpenses() {
             />
           )}
 
-          <Modal data-testid="setting-expenses-cancel-coming-soon-modal"
-            show={showModal}
-            onHide={cancelDelete}
-            centered
-            backdrop="static"
-            dialogClassName="custom-delete-modal"
-          >
-            <Modal.Header className="!border-b-0">
-              <Modal.Title className="w-full text-center mt-2 !font-gilroy !font-semibold !text-lg !text-gray-900">
-                {deletesubcat ? "Delete Sub-Category?" : "Delete Category?"}
-              </Modal.Title>
-            </Modal.Header>
+          {showDeleteCategory && (
+            <DeleteExpenseCategory
+              show={showDeleteCategory}
+              handleClose={cancelDelete}
+              deleteId={deleteCategoryId}
+            />
+          )}
 
-            <Modal.Body className="text-center font-gilroy font-medium text-sm text-gray-600 -mt-7">
-              {deletesubcat
-                ? "Are you sure you want to delete this Expenses-Sub-category?"
-                : "Are you sure you want to delete this Expenses-Category?"}
-            </Modal.Body>
-
-            <Modal.Footer className="flex justify-center !border-t-0 -mt-2">
-              <button data-testid="setting-expenses-cancel-btn"
-                onClick={cancelDelete}
-                className="w-full max-w-[160px] h-13 px-5 py-3 bg-white !text-blue-700 !border !border-blue-700 !font-gilroy !font-semibold !text-sm rounded-lg"
-              >
-                Cancel
-              </button>
-
-              <button data-testid="setting-expenses-coming-soon-btn"
-                disabled
-                onClick={confirmDelete}
-                className="w-full max-w-[160px] h-13 px-3 py-3 !bg-blue-700 !text-white !font-gilroy !font-semibold !text-sm rounded-lg !cursor-not-allowed !opacity-65"
-              >
-                Coming Soon
-              </button>
-            </Modal.Footer>
-          </Modal>
+          {showDeleteSubCategory && (
+            <DeleteExpenseSubCategory
+              show={showDeleteSubCategory}
+              handleClose={cancelDelete}
+              deleteItem={deletesubcatItems}
+            />
+          )}
         </div>
       )}
     </>

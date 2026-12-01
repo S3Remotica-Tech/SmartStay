@@ -6,6 +6,10 @@ export const initialState = {
   editexpencesStatuscode: 0,
   alreadycategoryerror: "",
   deleteexpencesStatusCode: 0,
+  deleteExpenseCategoryStatusCode: 0,
+  deleteExpenseCategoryError: "",
+  deleteExpenseSubCategoryStatusCode: 0,
+  deleteExpenseSubCategoryError: "",
   Complainttypelist: [],
   getcomplainttypeStatuscode: 0,
   addComplaintSuccessStatusCode: 0,
@@ -247,6 +251,28 @@ const SettingsReducer = (state = initialState, action) => {
       return { ...state, deleteexpencesStatusCode: action.payload.statusCode };
     case "CLEAR_DELETE_EXPENCES_STATUS_CODE":
       return { ...state, deleteexpencesStatusCode: 0 };
+    case "DELETE_EXPENSE_CATEGORY_REDUCER":
+      return {
+        ...state,
+        deleteExpenseCategoryStatusCode: action.payload.statusCode,
+      };
+    case "REMOVE_DELETE_EXPENSE_CATEGORY_REDUCER":
+      return { ...state, deleteExpenseCategoryStatusCode: 0 };
+    case "DELETE_EXPENSE_CATEGORY_ERROR":
+      return { ...state, deleteExpenseCategoryError: action.payload };
+    case "REMOVE_DELETE_EXPENSE_CATEGORY_ERROR":
+      return { ...state, deleteExpenseCategoryError: "" };
+    case "DELETE_EXPENSE_SUBCATEGORY_REDUCER":
+      return {
+        ...state,
+        deleteExpenseSubCategoryStatusCode: action.payload.statusCode,
+      };
+    case "REMOVE_DELETE_EXPENSE_SUBCATEGORY_REDUCER":
+      return { ...state, deleteExpenseSubCategoryStatusCode: 0 };
+    case "DELETE_EXPENSE_SUBCATEGORY_ERROR":
+      return { ...state, deleteExpenseSubCategoryError: action.payload };
+    case "REMOVE_DELETE_EXPENSE_SUBCATEGORY_ERROR":
+      return { ...state, deleteExpenseSubCategoryError: "" };
 
     case "ALREADY_EXPENCE_CATEGORY_ERROR":
       return { ...state, alreadycategoryerror: action.payload };

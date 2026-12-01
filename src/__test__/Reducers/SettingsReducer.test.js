@@ -19,6 +19,10 @@ describe('it should check settings reducers', () => {
             editexpencesStatuscode: 0,
             alreadycategoryerror: "",
             deleteexpencesStatusCode: 0,
+            deleteExpenseCategoryStatusCode: 0,
+            deleteExpenseCategoryError: "",
+            deleteExpenseSubCategoryStatusCode: 0,
+            deleteExpenseSubCategoryError: "",
             Complainttypelist: [],
             getcomplainttypeStatuscode: 0,
             addComplaintSuccessStatusCode: 0,
@@ -356,6 +360,10 @@ describe('it should check settings reducers', () => {
         expect(SettingsReducer(initialState, action)).toStrictEqual({
             ...initialState,
             deleteexpencesStatusCode: 0,
+            deleteExpenseCategoryStatusCode: 0,
+            deleteExpenseCategoryError: "",
+            deleteExpenseSubCategoryStatusCode: 0,
+            deleteExpenseSubCategoryError: "",
         });
     });
 

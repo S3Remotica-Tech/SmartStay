@@ -134,9 +134,9 @@ describe("LoginPromoCard", () => {
   it("recolours the mesh blobs per slide", () => {
     const { container } = render(<LoginPromoCard />);
     const blobColors = () =>
-      [...container.querySelector('[aria-hidden="true"] span')?.parentElement.querySelectorAll("span[style]")].map(
-        (s) => s.style.backgroundColor,
-      );
+      Array.from(
+        container.querySelector('[aria-hidden="true"] span')?.parentElement?.querySelectorAll("span[style]") ?? [],
+      ).map((s) => s.style.backgroundColor);
     const first = blobColors().join();
     expect(blobColors()).toHaveLength(4);
     tick(5000);

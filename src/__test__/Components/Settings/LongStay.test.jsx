@@ -94,7 +94,6 @@ const REMOVE_ERR = "REMOVE_BILLING_RULE_ERROR";
 const START = { open: "action", day: (d) => `billing-date-btn-${d}` };
 const GRACE = { open: "open-grace-picker-action", day: (d) => `errors-btn-${d}` };
 const DUE = { open: "open-due-picker-action", day: (d) => `due-days-btn-${d}` };
-const REMINDER = { open: "action-2", day: (d) => `toggle-reminder-day-btn-${d}` };
 const NOTICE = { open: "open-notice-picker-action", day: (d) => `notice-days-btn-${d}` };
 const choose = (picker, day) => {
   fireEvent.click(id(picker.open));
