@@ -11,9 +11,9 @@ import { isRecurringUnit, useHostelAmenities } from "./tenantAmenityUtils";
 // state.InvoiceList.AmenitiesList); nothing is hardcoded. Each ticked amenity
 // gets exactly one plan, and the plan decides the billing frequency.
 
-function Checkbox({ checked, onChange, label }) {
+function Checkbox({ checked, onChange, label, "data-testid": testId = "tenant-amenities-section-change-btn" }) {
   return (
-    <button
+    <button data-testid={testId}
       type="button"
       role="checkbox"
       aria-checked={checked}
@@ -34,6 +34,7 @@ Checkbox.propTypes = {
   checked: PropTypes.bool,
   onChange: PropTypes.func.isRequired,
   label: PropTypes.string.isRequired,
+  "data-testid": PropTypes.string,
 };
 
 function Radio({ selected }) {
@@ -148,7 +149,7 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
                       {startsAt(amenity)}
                     </span>
                   </div>
-                  <Checkbox
+                  <Checkbox data-testid={`tenant-amenities-section-toggle-amenity-checkbox-${amenity.amenityId}`}
                     checked={isOn}
                     onChange={() => toggleAmenity(amenity)}
                     label={`Assign ${amenity.name}`}
@@ -165,7 +166,7 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
                       {amenity.plans.map((plan) => {
                         const active = plan.key === planKey;
                         return (
-                          <button
+                          <button data-testid={`tenant-amenities-section-choose-plan-btn-${plan.key}`}
                             key={plan.key}
                             type="button"
                             role="radio"
@@ -187,7 +188,7 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
                                 {formatPlanPrice(plan)}
                               </span>
                             </span>
-                            <Radio selected={active} />
+                            <Radio data-testid={`tenant-amenities-section-radio-${plan.key}`} selected={active} />
                           </button>
                         );
                       })}
@@ -207,7 +208,7 @@ function TenantAmenitiesSection({ selected, onChange, proRate, onProRateChange }
 
       {hasRecurring && (
         <label className="m-0 mt-[4px] flex cursor-pointer items-center gap-[8px] text-[14px] font-medium text-[#222222]">
-          <input
+          <input data-testid="tenant-amenities-section-pro-rate-change-checkbox"
             type="checkbox"
             checked={proRate}
             onChange={(e) => onProRateChange(e.target.checked)}

@@ -74,38 +74,8 @@ export const formatPlanPrice = (plan) => {
   return `₹${price}/${unit ? unit.suffix : "month"}`;
 };
 
-/**
- * Validates plan rows. Completely empty rows are ignored (plans are optional).
- * Returns { errors: { [rowKey]: { planName?, amount? } }, isValid }.
- */
-export const validatePlans = (plans) => {
-  const errors = {};
-  const seenNames = new Set();
-
-  plans.forEach((plan) => {
-    if (isBlankPlan(plan)) return;
-    const rowErrors = {};
-    const name = plan.planName.trim();
-
-    if (!name) {
-      rowErrors.planName = "Enter plan name";
-    } else if (seenNames.has(name.toLowerCase())) {
-      rowErrors.planName = "Plan name already used";
-    } else {
-      seenNames.add(name.toLowerCase());
-    }
-
-    if (plan.amount === "") {
-      rowErrors.amount = "Enter price";
-    } else if (Number(plan.amount) <= 0) {
-      rowErrors.amount = "Must be above 0";
-    }
-
-    if (Object.keys(rowErrors).length) errors[plan.key] = rowErrors;
-  });
-
-  return { errors, isValid: Object.keys(errors).length === 0 };
-};
+// Plan validation lives in AddAmenities handleSubmit (only "Enter price" on
+// each row, plus "Please Enter Amenity").
 
 /**
  * Request body shared by add / update / duplicate / pro-rate toggle, so a
@@ -124,7 +94,8 @@ export const buildAmenityPayload = ({
     .filter((plan) => !isBlankPlan(plan))
     .map((plan) => ({
       ...(plan.planId ? { planId: plan.planId } : {}),
-      planName: plan.planName.trim(),
+      // Price-only rows (Plan Name hidden in non-dev builds) get the default name.
+      planName: plan.planName.trim() || LEGACY_PLAN_NAME,
       amount: Number(plan.amount),
       billingUnit: plan.billingUnit,
     }));

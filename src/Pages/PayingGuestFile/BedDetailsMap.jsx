@@ -835,7 +835,10 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
         />
       )} */}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 justify-start mx-0 max-h-60 py-1.5 overflow-y-auto show-scrolls overflow-x-hidden gap-x-3 gap-y-4">
+      {/* Inner scroll for rooms with many beds. The reserved / notice / overdue
+          badges sit outside the bed image (-top/-right), so the scroll box gets
+          top and side padding to keep them from being clipped. */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 justify-start mx-0 max-h-60 pt-3 pb-1.5 px-3 overflow-y-auto show-scrolls overflow-x-hidden gap-x-3 gap-y-4">
         {Array.isArray(filteredBeds) && filteredBeds.length > 0 ? (
           filteredBeds.map((bed) => (
             <div
@@ -843,6 +846,7 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
               className={`w-full flex justify-center px-1 `}
             >
               <div
+                data-testid={`pg-bed-${bed.bedName}`}
                 className={`flex flex-col items-center justify-start w-20 cursor-pointer `}
               >
                 <div className="relative w-9 h-10">
@@ -937,6 +941,7 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
                     })()}
 
                   <img
+                    data-testid="pg-bed-icon"
                     className={`mt-1 h-10 w-9  cursor-pointer`}
                     src={bed.isOccupied ? Green : White}
                     alt="bedd"
@@ -962,6 +967,7 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
 
         {!state.login.isTrigger && (
           <div
+            data-testid="pg-add-bed-tile"
             className={`w-full flex px-1 cursor-pointer ${filteredBeds.length === 0 ? "col-span-full justify-center" : "justify-center"}
              `}
             onClick={() => {
@@ -1002,7 +1008,7 @@ function BedDetailsMap({ room, propsValue, selectedBed, setSelectedBed }) {
               </div>
 
               <div className="ml-[200px]">
-                <Button
+                <Button data-testid="bed-details-map-continue-btn"
                   className="rounded-xl bg-blue-700 px-5 py-2.5 text-base font-semibold font-gilroy text-white"
                   onClick={handleShowConfirmChangeBed}
                 >

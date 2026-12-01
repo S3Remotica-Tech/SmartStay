@@ -244,8 +244,9 @@ function AddTenant({
   const guardianMobileRefs = useRef([]);
 
   const handleGuardianChange = (index, field, value) => {
-    const updated = [...guardians];
-    updated[index][field] = value;
+    const updated = guardians.map((guardian, i) =>
+      i === index ? { ...guardian, [field]: value } : guardian,
+    );
     setGuardians(updated);
 
     setGuardianErrors((prev) => {
@@ -541,7 +542,7 @@ function AddTenant({
       setEmailErrorMessage("");
     } else if (!isValidEmail) {
       setEmailErrorMessage("");
-      setEmailError("Please Enter  Valid Email Id");
+      setEmailError("Please Enter Valid Email ID");
     } else {
       setEmailError("");
       setEmailErrorMessage("");
@@ -674,11 +675,23 @@ function AddTenant({
 
   // Name, mobile, email and (unless "Do it Later") pincode validation.
   const validateStepOne = () => {
-    dispatch({ type: "CLEAR_PHONE_ERROR" });
-    dispatch({ type: "CLEAR_EMAIL_ERROR" });
-
     let hasError = false;
     const focusedRef = { current: false };
+
+    // Server-side errors ("mobile/email already exists") stay until the user
+    // edits that field (handlePhone/handleEmail clear them), and block moving on.
+    if (state.UsersList?.phoneError) {
+      phoneRef.current?.focus();
+      focusedRef.current = true;
+      hasError = true;
+    }
+    if (state.UsersList?.emailError) {
+      if (!focusedRef.current) {
+        emailRef.current?.focus();
+        focusedRef.current = true;
+      }
+      hasError = true;
+    }
 
     if (
       !validateField(
@@ -695,7 +708,7 @@ function AddTenant({
     )
       hasError = true;
 
-    if (!Phone || Phone.length !== 10) {
+    if (Phone && Phone.length !== 10) {
       setPhoneError("Please enter a valid mobile number");
       if (!focusedRef.current && phoneRef?.current) {
         phoneRef.current.focus();
@@ -716,7 +729,7 @@ function AddTenant({
         focusedRef.current = true;
       }
       hasError = true;
-    } else {
+    } else if (Phone) {
       setPhoneError("");
       setPhoneErrorMessage("");
     }
@@ -947,8 +960,13 @@ function AddTenant({
     goToStep(getNextStep(step, isBookingFlow));
   };
 
+  // Step 1 Next saves the draft (so the server can reject a duplicate mobile/email
+  // here); goNext() runs once the save succeeds (see afterDraftPersisted, action "next").
   const handleNextFromStepOne = () => {
-    if (validateStepOne()) goNext();
+    if (nextSaving || formLoading) return;
+    if (!validateStepOne()) return;
+    setNextSaving(true);
+    persistDraft("next");
   };
 
   // Step 3 Next saves the draft first; goNext() runs once the save succeeds
@@ -1194,12 +1212,10 @@ function AddTenant({
       },
     });
   };
-
-
   useEffect(() => {
     if (state.UsersList?.phoneError) {
       setFormLoading(false);
-      dispatch({ type: 'CLEAR_PHONE_ERROR' })
+      // dispatch({ type: 'CLEAR_PHONE_ERROR' })
     }
   }, [state.UsersList?.phoneError]);
 
@@ -1386,6 +1402,7 @@ function AddTenant({
       dispatch({ type: "REMOVE_TENANT_SEARCH_LIST_REDUCER" });
       dispatch({ type: "REMOVE_DRAFT_TENANT_LIST_REDUCER" });
       dispatch({ type: "CLEAR_PHONE_ERROR" });
+      dispatch({ type: "CLEAR_EMAIL_ERROR" });
       dispatch({ type: "REMOVE_NO_TENANT_DRAFT" });
       dispatch({
         type: "USERLIST",
@@ -1463,8 +1480,8 @@ function AddTenant({
       // Draft may hold one job object (`jobDetails`) or a list (`customerJobs`).
       const draftJobs = Array.isArray(DraftTenantDetails?.jobDetails)
         ? DraftTenantDetails.jobDetails
-        : Array.isArray(DraftTenantDetails?.jobDetails)
-          ? DraftTenantDetails.jobDetails
+        : Array.isArray(DraftTenantDetails?.customerJobs)
+          ? DraftTenantDetails.customerJobs
           : DraftTenantDetails?.jobDetails
             ? [DraftTenantDetails.jobDetails]
             : [];
@@ -1628,19 +1645,16 @@ function AddTenant({
     }
   }, [state.UsersList?.additionalUpdateError]);
 
-  const step2Ref = useRef(null);
+  // The form body is the only scroll area. Every step change (Next, Back, Edit, the
+  // stepper) brings it back to the top, so the next step always starts from its first field.
+  const scrollAreaRef = useRef(null);
 
   useEffect(() => {
     if (step === 2) setStep2Opened(true);
   }, [step]);
 
   useEffect(() => {
-    if (step) {
-      step2Ref.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    scrollAreaRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
   }, [step]);
 
   if (!showMenu) return null;
@@ -1678,7 +1692,7 @@ function AddTenant({
                     </h5>
                   )}
 
-                  <Add
+                  <Add data-testid="add-tenant-request-close-icon"
                     size="24"
                     color="#FF0000"
                     onClick={requestClose}
@@ -1687,7 +1701,10 @@ function AddTenant({
                 </div>
               )}
               {/* The only scroll area; footers inside it are sticky. */}
-              <div className="show-scrolls flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-[4px] px-[4px] pt-[4px]">
+              <div
+                ref={scrollAreaRef}
+                className="show-scrolls flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-[4px] px-[4px] pt-[4px]"
+              >
                 <div>
                   {step === 1 && (
                     <div className="grid grid-cols-12 gap-3">
@@ -1705,7 +1722,7 @@ function AddTenant({
                                   +91
                                 </span>
 
-                                <input
+                                <input data-testid="add-tenant-change-input"
                                   disabled={bookingOnly}
                                   type="text"
                                   inputMode="numeric"
@@ -1717,7 +1734,7 @@ function AddTenant({
                                   className={fieldInnerInputClass}
                                 />
 
-                                <div
+                                <div data-testid="add-tenant-action"
                                   onClick={
                                     !bookingOnly && !searchLoading
                                       ? handleSearch
@@ -1747,7 +1764,7 @@ function AddTenant({
                                     <div className="bg-white border-1 border-[#46464640] shadow rounded-lg  max-h-[300px] overflow-y-auto show-scrolls">
                                       {state?.UsersList?.searchTenant?.map(
                                         (user, index) => (
-                                          <div
+                                          <div data-testid={`add-tenant-draft-tenant-action-${user.id}`}
                                             onClick={() =>
                                               handleDraftTenant(
                                                 user?.customerId,
@@ -1871,7 +1888,7 @@ function AddTenant({
                                   />
                                 </div>
 
-                                <input
+                                <input data-testid="add-tenant-image-input-file"
                                   type="file"
                                   accept="image/*"
                                   id="imageInput"
@@ -1899,7 +1916,7 @@ function AddTenant({
                                   *
                                 </span>
                               </Form.Label>
-                              <FormControl
+                              <FormControl data-testid="add-tenant-first-name-input"
                                 id="form-controls"
                                 placeholder="Enter First Name"
                                 type="text"
@@ -1920,7 +1937,7 @@ function AddTenant({
                               <Form.Label className="mt-2 text-sm font-medium text-[#222222] font-gilroy">
                                 Last Name
                               </Form.Label>
-                              <FormControl
+                              <FormControl data-testid="add-tenant-last-name-input"
                                 type="text"
                                 id="form-controls"
                                 placeholder="Enter Last Name"
@@ -1945,7 +1962,7 @@ function AddTenant({
                                     +{countryCode}
                                     <ArrowDown2 size="14" color="#18181B" />
                                   </span>
-                                  <input
+                                  <input data-testid="add-tenant-mobile-number-input"
                                     value={Phone}
                                     ref={phoneRef}
                                     onChange={handlePhone}
@@ -1982,7 +1999,7 @@ function AddTenant({
                               <Form.Label className="mt-2 text-sm font-medium text-[#222222] font-gilroy">
                                 Email ID
                               </Form.Label>
-                              <FormControl
+                              <FormControl data-testid="add-tenant-email-id-input"
                                 type="text"
                                 id="form-controls"
                                 placeholder="Enter Email ID"
@@ -2018,13 +2035,13 @@ function AddTenant({
                                 ID Proof type
                               </label>
 
-                              <Select
+                              <div data-testid="add-tenant-id-proof-type-select" className="contents"><Select
                                 options={idProofOptions}
                                 value={idProofType}
                                 onChange={handleSelectChange}
                                 placeholder="Select"
                                 styles={fieldSelectStyles()}
-                              />
+                              /></div>
                             </div>
 
                             <div className="col-span-12 md:col-span-6">
@@ -2032,7 +2049,7 @@ function AddTenant({
                                 ID Proof no
                               </label>
 
-                              <input
+                              <input data-testid="add-tenant-id-proof-no-input"
                                 type="text"
                                 value={idProofNo}
                                 onChange={handleInputChange}
@@ -2050,7 +2067,7 @@ function AddTenant({
                             </h5>
 
                             <label className="flex items-center gap-2 text-sm text-[#64748B] font-gilroy font-medium cursor-pointer m-0">
-                              <input
+                              <input data-testid="add-tenant-address-later-checkbox"
                                 type="checkbox"
                                 checked={addressLater}
                                 onChange={(e) => {
@@ -2072,7 +2089,7 @@ function AddTenant({
                                       Flat , House no , Building , Company ,
                                       Apartment{" "}
                                     </Form.Label>
-                                    <FormControl
+                                    <FormControl data-testid="add-tenant-flat-house-no-building-company-input"
                                       type="text"
                                       id="form-controls"
                                       placeholder="Enter House No"
@@ -2095,7 +2112,7 @@ function AddTenant({
                                     <Form.Label className="text-sm text-gray-900 font-gilroy font-medium">
                                       Area , Street , Sector , Village{" "}
                                     </Form.Label>
-                                    <FormControl
+                                    <FormControl data-testid="add-tenant-area-street-sector-village-input"
                                       type="text"
                                       id="form-controls"
                                       placeholder="Enter Street"
@@ -2117,7 +2134,7 @@ function AddTenant({
                                     <Form.Label className="text-sm text-gray-900 font-gilroy font-medium">
                                       Landmark{" "}
                                     </Form.Label>
-                                    <FormControl
+                                    <FormControl data-testid="add-tenant-landmark-input"
                                       type="text"
                                       id="form-controls"
                                       placeholder="E.g , near appollo hospital"
@@ -2139,7 +2156,7 @@ function AddTenant({
                                     <Form.Label className="text-sm text-gray-900 font-gilroy font-medium">
                                       Pincode
                                     </Form.Label>
-                                    <Form.Control
+                                    <Form.Control data-testid="add-tenant-pincode-input"
                                       value={pincode}
                                       ref={pincodeRef}
                                       onChange={(e) => handlePinCodeChange(e)}
@@ -2165,7 +2182,7 @@ function AddTenant({
                                     <Form.Label className="text-sm text-gray-900 font-gilroy font-medium">
                                       Town/City{" "}
                                     </Form.Label>
-                                    <FormControl
+                                    <FormControl data-testid="add-tenant-town-city-input"
                                       type="text"
                                       id="form-controls"
                                       placeholder="Enter City"
@@ -2193,7 +2210,7 @@ function AddTenant({
                                     State{" "}
                                   </Form.Label>
 
-                                  <Select
+                                  <div data-testid="add-tenant-state-select" className="contents"><Select
                                     options={indianStates}
                                     ref={stateRef}
                                     onChange={(selectedOption) => {
@@ -2221,15 +2238,15 @@ function AddTenant({
                                     menuPlacement="auto"
                                     noOptionsMessage={() => "No state available"}
                                     styles={fieldSelectStyles()}
-                                  />
+                                  /></div>
                                 </Form.Group>
                               </div>
                             </>
                           )}
                           <div className={TENANT_FOOTER_CLASS}>
-                            <button
+                            <button data-testid="add-tenant-save-draft-btn"
                               type="button"
-                              disabled={formLoading}
+                              disabled={formLoading || nextSaving}
                               className={TENANT_BTN_SECONDARY}
                               onClick={handleSaveDraft}
                             >
@@ -2242,13 +2259,22 @@ function AddTenant({
                                 "Save Draft"
                               )}
                             </button>
-                            <button
+                            <button data-testid="add-tenant-next-btn"
                               type="button"
-                              disabled={formLoading || state.UsersList?.draftClickError}
+                              disabled={formLoading || nextSaving || state.UsersList?.draftClickError}
                               className={TENANT_BTN_PRIMARY}
                               onClick={handleNextFromStepOne}
                             >
-                              Next <ArrowRight color="#FFFFFF" size="16" />
+                              {nextSaving ? (
+                                <>
+                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                  Saving...
+                                </>
+                              ) : (
+                                <>
+                                  Next <ArrowRight color="#FFFFFF" size="16" />
+                                </>
+                              )}
                             </button>
                           </div>
 
@@ -2273,10 +2299,7 @@ function AddTenant({
                   )}
 
                   {step2Opened && (
-                    <div
-                      ref={step === 2 ? step2Ref : null}
-                      className={step === 2 ? "" : "hidden"}
-                    >
+                    <div className={step === 2 ? "" : "hidden"}>
                       <AddTenantBookingCheckin
                         ref={step2Api}
                         handleClose={requestClose}
@@ -2295,7 +2318,7 @@ function AddTenant({
                   )}
 
                   {step === 3 && (
-                    <div className="space-y-6" ref={step2Ref}>
+                    <div className="space-y-6">
                       <div>
                         <div className="flex justify-between">
                           <h5 className="flex items-center text-[18px] font-semibold text-gray-800">
@@ -2303,7 +2326,7 @@ function AddTenant({
                             Upload Document
                           </h5>
 
-                          <Add
+                          <Add data-testid="add-tenant-request-close-icon-2"
                             size="24"
                             color="#FF0000"
                             onClick={requestClose}
@@ -2339,7 +2362,7 @@ function AddTenant({
                             </p>
 
                             <label className="absolute inset-0 cursor-pointer">
-                              <input
+                              <input data-testid="add-tenant-aadhaar-file"
                                 type="file"
                                 accept="image/png, image/jpeg"
                                 onChange={(e) =>
@@ -2350,7 +2373,7 @@ function AddTenant({
                             </label>
 
                             {aadhaarFile && hovered === "aadhaar" && (
-                              <div
+                              <div data-testid="add-tenant-delete-aadhaar-action"
                                 onClick={handleDeleteAadhaar}
                                 className="absolute top-2 right-2 bg-white rounded-full p-1 shadow-md cursor-pointer"
                               >
@@ -2386,7 +2409,7 @@ function AddTenant({
                             </p>
 
                             <label className="absolute inset-0 cursor-pointer">
-                              <input
+                              <input data-testid="add-tenant-pan-file"
                                 type="file"
                                 accept="image/png, image/jpeg, application/pdf"
                                 onChange={(e) => setPanFile(e.target.files[0])}
@@ -2395,7 +2418,7 @@ function AddTenant({
                             </label>
 
                             {panFile && hovered === "pan" && (
-                              <div
+                              <div data-testid="add-tenant-delete-pan-action"
                                 onClick={handleDeletePan}
                                 className="absolute top-2 right-2 bg-white rounded-full p-1 shadow-md cursor-pointer"
                               >
@@ -2433,7 +2456,7 @@ function AddTenant({
                               </h6>
 
                               {guardians?.length > 1 && (
-                                <button
+                                <button data-testid={`add-tenant-remove-guardian-btn-${index}`}
                                   type="button"
                                   onClick={() => handleRemoveGuardian(index)}
                                   className="text-red-500 text-sm"
@@ -2449,7 +2472,7 @@ function AddTenant({
                                   Guardian Full Name
                                 </label>
 
-                                <input
+                                <input data-testid={`add-tenant-guardian-full-name-input-${index}`}
                                   ref={(el) =>
                                     (guardianNameRefs.current[index] = el)
                                   }
@@ -2475,7 +2498,7 @@ function AddTenant({
                                   Relationship to Tenant
                                 </label>
 
-                                <Select
+                                <div data-testid={`add-tenant-relationship-to-tenant-select-${index}`} className="contents"><Select
                                   options={relationOptions}
                                   value={guardian.relationshipToTenant}
                                   onChange={(value) =>
@@ -2487,7 +2510,7 @@ function AddTenant({
                                   }
                                   placeholder="Select Relationship"
                                   styles={fieldSelectStyles()}
-                                />
+                                /></div>
                               </div>
 
                               <div className="col-span-6">
@@ -2495,7 +2518,7 @@ function AddTenant({
                                   Guardian Occupation
                                 </label>
 
-                                <Select
+                                <div data-testid={`add-tenant-guardian-occupation-select-${index}`} className="contents"><Select
                                   options={jobOptions}
                                   value={guardian.guardianOccupation}
                                   onChange={(value) =>
@@ -2507,7 +2530,7 @@ function AddTenant({
                                   }
                                   placeholder="Select Occupation"
                                   styles={fieldSelectStyles()}
-                                />
+                                /></div>
                               </div>
 
                               <div className="col-span-12">
@@ -2515,7 +2538,7 @@ function AddTenant({
                                   Mobile No
                                 </label>
 
-                                <input
+                                <input data-testid={`add-tenant-mobile-no-input-${index}`}
                                   ref={(el) =>
                                     (guardianMobileRefs.current[index] = el)
                                   }
@@ -2552,7 +2575,7 @@ function AddTenant({
                         ))}
 
                         <div className="flex justify-end mt-2">
-                          <button
+                          <button data-testid="add-tenant-additional-btn"
                             onClick={handleAddGuardian}
                             className="!font-gilroy text-sm !bg-[#1E45E1] text-white !font-semibold !rounded-md !py-2.5 
                           px-4 mb-2 max-h-[45px] w-[146px] whitespace-nowrap flex items-center gap-2 disabled:opacity-50"
@@ -2580,7 +2603,7 @@ function AddTenant({
                                 </h6>
 
                                 {jobDetails.length > 1 && (
-                                  <button
+                                  <button data-testid={`add-tenant-job-details-btn-${index}`}
                                     type="button"
                                     onClick={() =>
                                       setJobDetails((prev) =>
@@ -2600,7 +2623,7 @@ function AddTenant({
                                     Employment Status
                                   </label>
 
-                                  <Select
+                                  <div data-testid={`add-tenant-employment-status-select-${index}`} className="contents"><Select
                                     options={jobOptions}
                                     value={job.employmentStatus}
                                     onChange={(value) =>
@@ -2612,7 +2635,7 @@ function AddTenant({
                                     }
                                     placeholder="Employment Status"
                                     styles={fieldSelectStyles()}
-                                  />
+                                  /></div>
                                 </div>
 
                                 <div className="col-span-12">
@@ -2620,7 +2643,7 @@ function AddTenant({
                                     Company/College Name
                                   </label>
 
-                                  <input
+                                  <input data-testid={`add-tenant-company-college-name-input-${index}`}
                                     value={job.organizationName}
                                     onChange={(e) =>
                                       handleJobChange(
@@ -2639,7 +2662,7 @@ function AddTenant({
                                     Job Role
                                   </label>
 
-                                  <Select
+                                  <div data-testid={`add-tenant-job-role-select-${index}`} className="contents"><Select
                                     options={jobRoleOptions}
                                     value={job.role}
                                     onChange={(value) =>
@@ -2647,7 +2670,7 @@ function AddTenant({
                                     }
                                     placeholder="Job Role"
                                     styles={fieldSelectStyles()}
-                                  />
+                                  /></div>
                                 </div>
 
                                 <div className="col-span-6">
@@ -2655,7 +2678,7 @@ function AddTenant({
                                     Work Location
                                   </label>
 
-                                  <input
+                                  <input data-testid={`add-tenant-work-location-input-${index}`}
                                     value={job.workLocation}
                                     onChange={(e) =>
                                       handleJobChange(
@@ -2674,7 +2697,7 @@ function AddTenant({
                                     Shift Type
                                   </label>
 
-                                  <Select
+                                  <div data-testid={`add-tenant-shift-type-select-${index}`} className="contents"><Select
                                     options={shiftTypeOptions}
                                     value={job.shiftType}
                                     onChange={(value) =>
@@ -2682,7 +2705,7 @@ function AddTenant({
                                     }
                                     placeholder="Shift Type"
                                     styles={fieldSelectStyles()}
-                                  />
+                                  /></div>
                                 </div>
 
                                 <div className="col-span-6">
@@ -2690,7 +2713,7 @@ function AddTenant({
                                     Shift From
                                   </label>
 
-                                  <input
+                                  <input data-testid={`add-tenant-shift-from-input-${index}`}
                                     type="time"
                                     value={job.fromTime}
                                     onChange={(e) =>
@@ -2709,7 +2732,7 @@ function AddTenant({
                                     To
                                   </label>
 
-                                  <input
+                                  <input data-testid={`add-tenant-to-input-${index}`}
                                     type="time"
                                     value={job.toTime}
                                     onChange={(e) =>
@@ -2727,7 +2750,7 @@ function AddTenant({
                           ))}
 
                           <div className="flex justify-end mt-2">
-                            <button
+                            <button data-testid="add-tenant-additional-job-btn"
                               type="button"
                               onClick={() =>
                                 setJobDetails((prev) => [
@@ -2837,7 +2860,7 @@ function AddTenant({
                       </div> */}
 
                       <div className={TENANT_FOOTER_CLASS}>
-                        <button
+                        <button data-testid="add-tenant-save-draft-btn-2"
                           type="button"
                           disabled={formLoading || nextSaving}
                           onClick={handleSaveDraft}
@@ -2853,7 +2876,7 @@ function AddTenant({
                           )}
                         </button>
                         <div className="flex items-center gap-[12px]">
-                          <button
+                          <button data-testid="add-tenant-skip-for-now-btn"
                             type="button"
                             disabled={nextSaving}
                             onClick={handleSkipStepThree}
@@ -2861,7 +2884,7 @@ function AddTenant({
                           >
                             Skip for now
                           </button>
-                          <button
+                          <button data-testid="add-tenant-next-from-step-three-btn"
                             type="button"
                             disabled={nextSaving || formLoading}
                             onClick={handleNextFromStepThree}
@@ -2884,7 +2907,7 @@ function AddTenant({
                   )}
 
                   {step === STEP_PREVIEW && step2Summary && (
-                    <div ref={step2Ref}>
+                    <div>
                       <h5 className="mb-3 flex items-center text-[18px] font-semibold text-gray-800">
                         <span className="w-1 h-5 bg-[#0038AC] rounded mr-2"></span>
                         Preview Details
@@ -2961,14 +2984,8 @@ function AddTenant({
 }
 
 AddTenant.propTypes = {
-  currentItem: PropTypes.func.isRequired,
-  show: PropTypes.func.isRequired,
-  showMenu: PropTypes.func.isRequired,
+  showMenu: PropTypes.bool.isRequired,
   handleClose: PropTypes.func.isRequired,
-  value: PropTypes.func.isRequired,
-  onClick: PropTypes.func.isRequired,
-  setShowAddCustomer: PropTypes.func.isRequired,
-  onclickdata: PropTypes.func.isRequired,
   alreadySaveDraftTenantDetails: PropTypes?.object,
   bookingOnly: PropTypes?.bool,
   onTenantCreated: PropTypes?.func,

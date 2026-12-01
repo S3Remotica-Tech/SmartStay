@@ -1,6 +1,6 @@
 // Building blocks shared by the new auth screens (NewLoginPage, NewSignupPage).
 // Composition only — no API logic lives here; each page owns its own flow.
-import React from "react";
+import React, { useEffect } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeSlash } from "iconsax-react";
@@ -16,6 +16,19 @@ import LogoWordmark from "../../Assets/Images/NewLogin/logo-wordmark.svg";
 import GoogleIcon from "../../Assets/Images/NewLogin/google-g.png";
 import GooglePlayBadge from "../../Assets/Images/NewLogin/google-play.svg";
 import AppStoreBadge from "../../Assets/Images/NewLogin/app-store.svg";
+
+/**
+ * Laptop density for login/signup only: at 1024-1600px wide the page renders
+ * at 90% (root font size, see `html.app-density` in index.css; all CSS px are
+ * rem via postcss.config.js). Call from the page, not from AuthLayout, so the
+ * forgot-password screens stay at 100%.
+ */
+export function useAuthLaptopDensity() {
+  useEffect(() => {
+    document.documentElement.classList.add("app-density");
+    return () => document.documentElement.classList.remove("app-density");
+  }, []);
+}
 
 /**
  * Page shell.
@@ -38,7 +51,7 @@ export function AuthLayout({ card, header, footer, children }) {
   const bookDemo = (
     <>
       New to Smartstay?{"  "}
-      <button
+      <button data-testid="auth-parts-book-demo-btn"
         type="button"
         onClick={() => navigate("/demo")}
         className={authInlineLink}
@@ -99,7 +112,7 @@ AuthLayout.propTypes = {
 export function AuthLogo() {
   const navigate = useNavigate();
   return (
-    <button
+    <button data-testid="auth-parts-smartstay-home-btn"
       type="button"
       onClick={() => navigate("/")}
       aria-label="Smartstay home"
@@ -178,7 +191,7 @@ AuthField.propTypes = {
 /** Eye / eye-slash toggle shown inside a password field. */
 export function PasswordToggle({ shown, onToggle }) {
   return (
-    <button
+    <button data-testid="auth-parts-toggle-btn"
       type="button"
       onClick={onToggle}
       aria-label={shown ? "Hide password" : "Show password"}
@@ -206,13 +219,14 @@ export function AuthSubmitButton({
   loadingText,
   form,
   children,
+  "data-testid": testId = "auth-parts-btn",
 }) {
   let state = "hover:bg-primary-700";
   if (loading || disabled) state = "cursor-not-allowed opacity-40";
   else if (dimmed) state = "opacity-40";
   if (loading) state = "cursor-not-allowed opacity-70";
   return (
-    <button
+    <button data-testid={testId}
       type="submit"
       form={form}
       disabled={loading || disabled}
@@ -238,17 +252,18 @@ AuthSubmitButton.propTypes = {
   // id of the <form> when the button sits outside it (fixed footer).
   form: PropTypes.string,
   children: PropTypes.node,
+  "data-testid": PropTypes.string,
 };
 
 /**
  * Google button — visible as designed, disabled until the Google auth API
  * exists. No SDK, no client id, no handler.
  */
-export function GoogleAuthButton({ label }) {
+export function GoogleAuthButton({ label, "data-testid": testId = "auth-parts-google-btn" }) {
   return (
     // TODO(auth): enable when Google sign-in API is ready
     <span title="Coming soon" className="block w-full">
-      <button
+      <button data-testid={testId}
         type="button"
         disabled
         aria-disabled="true"
@@ -266,6 +281,7 @@ export function GoogleAuthButton({ label }) {
 
 GoogleAuthButton.propTypes = {
   label: PropTypes.node.isRequired,
+  "data-testid": PropTypes.string,
 };
 
 const PLAY_STORE_URL =
@@ -275,7 +291,7 @@ const PLAY_STORE_URL =
 export function StoreBadges() {
   return (
     <div className="flex min-h-[92px] w-full flex-wrap items-center justify-center gap-[10px]">
-      <a
+      <a data-testid="auth-parts-link"
         href={PLAY_STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
@@ -290,7 +306,7 @@ export function StoreBadges() {
       </a>
       {/* TODO(auth): enable when the App Store app link is ready */}
       <span title="Coming soon">
-        <button
+        <button data-testid="auth-parts-btn-3"
           type="button"
           disabled
           aria-disabled="true"

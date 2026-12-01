@@ -308,11 +308,12 @@ function VendorExpenseHistory({ selectedVendorId }) {
 
 
   return (
-    <div className="px-4 bg-white">
-      <div className="flex flex-wrap items-center justify-between  bg-white min-h-[60px] sticky top-0 z-[50]">
+    // Fills the drawer's tab area; only the table scrolls (no outer scroll).
+    <div className="px-4 bg-white h-full flex flex-col min-h-0">
+      <div className="shrink-0 flex flex-wrap items-center justify-between  bg-white min-h-[60px] sticky top-0 z-[50]">
         <div className="flex flex-wrap items-center gap-3">
           <div className="border border-gray-300 rounded-lg w-36">
-            <Select
+            <div data-testid="vendor-expense-history-statusselect-select" className="contents"><Select
               options={selectOptions}
               styles={CustomStyles}
               isDisabled={!canReadExpense}
@@ -323,11 +324,11 @@ function VendorExpenseHistory({ selectedVendorId }) {
                 selectOptions.find((opt) => opt.value === statusfilter) || selectOptions[0]
               }
               id="statusselect"
-            />
+            /></div>
           </div>
 
           <div className="border border-gray-300 rounded-lg w-36">
-            <Select
+            <div data-testid="vendor-expense-history-categoryselect-select" className="contents"><Select
               options={categoryOptions}
               styles={CustomStyles}
               isDisabled={!canReadExpense}
@@ -339,10 +340,10 @@ function VendorExpenseHistory({ selectedVendorId }) {
                 categoryOptions[0]
               }
               id="categoryselect"
-            />
+            /></div>
           </div>
 
-          <div onClick={() => {
+          <div data-testid="vendor-expense-history-action" onClick={() => {
             if (canReadExpense) {
               setIsFilterOpen(true);
             }
@@ -376,7 +377,7 @@ function VendorExpenseHistory({ selectedVendorId }) {
                   : "border-gray-200 opacity-60 cursor-not-allowed"
                 }`}
             >
-              <input
+              <input data-testid="vendor-expense-history-search-by-title-input"
                 type="text"
                 placeholder="Search by title..."
                 value={searchQuery}
@@ -406,7 +407,7 @@ function VendorExpenseHistory({ selectedVendorId }) {
       </div>
 
       {chips?.length > 0 && (
-        <div className="flex flex-wrap items-start gap-3 p-3 mx-3 mt-3 mb-3 rounded-lg bg-gray-50 border border-gray-200">
+        <div className="shrink-0 flex flex-wrap items-start gap-3 p-3 mx-3 mt-3 mb-3 rounded-lg bg-gray-50 border border-gray-200">
           <div className="flex flex-wrap gap-2 flex-1">
             {chips.map((chip) => (
               <span
@@ -418,7 +419,7 @@ function VendorExpenseHistory({ selectedVendorId }) {
               </span>
             ))}
           </div>
-          <span
+          <span data-testid="vendor-expense-history-reset-action"
             className="text-blue-600 text-sm font-medium cursor-pointer"
             onClick={handleReset}
           >
@@ -428,11 +429,11 @@ function VendorExpenseHistory({ selectedVendorId }) {
       )}
 
       {vendorExpenseList?.length > 0 ? (
-        <div className="font-gilroy bg-white border-[1px] border-[#E2E8F0] rounded-[12px] shadow-[0px_0px_3px_0px_rgba(0,0,0,0.06)] overflow-hidden mx-1 my-[12px]">
+        <div className="flex-1 min-h-[200px] flex flex-col font-gilroy bg-white border-[1px] border-[#E2E8F0] rounded-[12px] shadow-[0px_0px_3px_0px_rgba(0,0,0,0.06)] overflow-hidden mx-1 my-[12px]">
           <div
             id="tableContainer"
             ref={tableContainerRef}
-            className="overflow-auto relative h-[300px]   show-scrolls"
+            className="flex-1 min-h-0 overflow-auto relative show-scrolls"
           >
             <table className="w-full min-w-max border-separate border-spacing-0 font-gilroy">
               <thead className="sticky top-0 z-30">
@@ -510,7 +511,7 @@ function VendorExpenseHistory({ selectedVendorId }) {
                       </td>
 
                       <td className={`${TABLE_BODY_CELL} sticky right-0 z-[1] border-l border-l-[#E2E8F0] shadow-[-4px_0px_6px_-4px_rgba(0,0,0,0.08)] bg-white text-[#111928]`}>
-                        <button
+                        <button data-testid={`vendor-expense-history-toggle-expense-btn-${expense.expenseId}`}
                           onClick={() => handleToggleExpense(expense?.expenseId)}
                           className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F3F4F6]"
                         >

@@ -18,7 +18,7 @@ function UserListKyc(props) {
   const handleCloseyc = () => {
     props.setKycDetailForm(false);
     setAadhaarNo('')
-    setOtp('')
+    setOtp(Array(6).fill(""))
   }
 
 
@@ -38,6 +38,14 @@ function UserListKyc(props) {
   };
 
 const handleSubmit = () => {
+    if (!aadhaarNo) {
+      setaadhaarErr("Please Enter Aadhar Number");
+      return;
+    }
+    if (aadhaarNo.length !== 12) {
+      setaadhaarErr("Aadhar Number Must Be 12 Digits");
+      return;
+    }
    
  dispatch({ type: 'KYCVERIFYINGNEW', payload: { customer_id:props.kycuserDetails.ID } })
 
@@ -66,7 +74,7 @@ const handleSubmit = () => {
   
   return (
     <div style={{borderRadius:24}}>
-      <Modal
+      <Modal data-testid="user-list-kyc-submit-modal"
         show={props.kycdetailsForm}
         onHide={handleCloseyc}
         backdrop="static"
@@ -97,7 +105,7 @@ const handleSubmit = () => {
                     KYC Verify
                   </div>
                  
-                  <CloseCircle size="24" color="#000" onClick={handleCloseyc} 
+                  <CloseCircle data-testid="user-list-kyc-closeyc-icon" size="24" color="#000" onClick={handleCloseyc} 
             style={{ cursor: 'pointer' }}/>
                 </Modal.Header>
 
@@ -120,7 +128,7 @@ const handleSubmit = () => {
                         <span style={{ color: 'red', fontSize: '20px' }}>*</span>
                       </Form.Label>
    
-                      <FormControl
+                      <FormControl data-testid="user-list-kyc-aadhar-number-input"
                         type="text"
                         id="form-controls"
                         placeholder="Enter Aadhar Number"
@@ -166,7 +174,7 @@ const handleSubmit = () => {
                         </Form.Label>
                         <div style={{ display: "flex", gap: "8px" }}>
                           {otp.map((value, index) => (
-                            <FormControl
+                            <FormControl data-testid={`user-list-kyc-otp-input-${index}`}
                               key={index}
                               type="text"
                               maxLength={1}
@@ -214,7 +222,7 @@ const handleSubmit = () => {
 
                 </div>
 
-                <Button
+                <Button data-testid="user-list-kyc-submit-btn"
                   className="w-100"
                   style={{
                     backgroundColor: "#1E45E1",
@@ -239,8 +247,8 @@ const handleSubmit = () => {
   )
 }
 UserListKyc.propTypes = {
-  kycuserDetails: PropTypes.func.isRequired,
-  kycdetailsForm: PropTypes.func.isRequired,
+  kycuserDetails: PropTypes.object.isRequired,
+  kycdetailsForm: PropTypes.bool.isRequired,
   setKycDetailForm: PropTypes.func.isRequired,
 };
 export default UserListKyc;

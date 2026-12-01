@@ -10,6 +10,7 @@ import { useSelector, useDispatch } from "react-redux";
 import Select from "react-select";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import {
   Add,
   AddCircle,
@@ -59,6 +60,8 @@ import {
   GroupHeading,
 
 } from "../../Utils/CustomSelectComponents";
+dayjs.extend(customParseFormat);
+
 const reasonOptions = [
   { value: "maintenance", label: "Maintenance" },
   { value: "others", label: "Others" },
@@ -191,7 +194,11 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   const [collectFullRent, setCollectFullRent] = useState(false);
   // const [isOpen, setIsOpen] = useState(true);
   const [customRentEnable, setCustomRentEnable] = useState(false);
-  const [oneTimePayments, setOneTimePayments] = useState([]);
+  // One-time payments feature is paused (UI and handlers are commented out).
+  // Kept as an empty list so payloads/summary still send []; restore the state
+  // (and the draft restore below) when the feature comes back.
+  // const [oneTimePayments, setOneTimePayments] = useState([]);
+  const oneTimePayments = [];
   const [customRent, setCustomRent] = useState("");
   const [customRentEditMode, setCustomRentEditMode] = useState(true);
   // Amenities: { [amenityId]: planKey } ("" until a plan is picked).
@@ -207,16 +214,17 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   } = useHasPermission("Customers");
 
   // const [errorsOneTime, setErrorsOneTime] = useState([]);
-  // const hasGracePeriod =
-  //   state?.Settings?.SettingsBillsGetRecurring?.hasGracePeriod;
+  const hasGracePeriod =
+    state?.Settings?.SettingsBillsGetRecurring?.hasGracePeriod;
 
-  // const gracePeriodDays = Number(
-  //   state?.Settings?.SettingsBillsGetRecurring?.gracePeriod || 0,
-  // );
-  // const joiningDay = dayjs(joiningDate).date();
+  const gracePeriodDays = Number(
+    state?.Settings?.SettingsBillsGetRecurring?.gracePeriod || 0,
+  );
+  const joiningDay = joiningDate ? dayjs(joiningDate).date() : 0;
 
-  // const isGracePeriodApplicable =
-  //   hasGracePeriod && joiningDay <= gracePeriodDays;
+  // Joining within the first N days of the month → full rent for that month.
+  const isGracePeriodApplicable =
+    !!hasGracePeriod && joiningDay > 0 && joiningDay <= gracePeriodDays;
 
   const isjoiningBased =
     state?.Settings?.SettingsBillsGetRecurring?.typeOfBilling ===
@@ -739,9 +747,14 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
 
   // console.log("DraftTenantDetails", DraftTenantDetails)
 
+  const restoredDraftRef = useRef(null);
+
   useEffect(() => {
 
     if (DraftTenantDetails && !newTenant) {
+      const draftKey = String(DraftTenantDetails?.customerId ?? "draft");
+      if (restoredDraftRef.current === draftKey) return;
+      restoredDraftRef.current = draftKey;
 
       setBookingDate(
         DraftTenantDetails?.bookingInfo?.bookingDate
@@ -794,16 +807,17 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       setSelectedAmenities(fromAmenityPayload(DraftTenantDetails?.amenities));
       setAmenityProRate(DraftTenantDetails?.amenityProRate ?? true);
       setCustomRent(DraftTenantDetails?.customRent);
-      setOneTimePayments(
-        DraftTenantDetails?.oneTimeDeduction?.map((item) => ({
-          reason_name: item.type || "",
-          reason: item.type || "",
-          amount: item.amount || "",
-          paidAmount: item.paidAmount || 0,
-          showInput: false,
-          customReason: "",
-        })) || [],
-      );
+      // One-time payments feature paused — see oneTimePayments above.
+      // setOneTimePayments(
+      //   DraftTenantDetails?.oneTimeDeduction?.map((item) => ({
+      //     reason_name: item.type || "",
+      //     reason: item.type || "",
+      //     amount: item.amount || "",
+      //     paidAmount: item.paidAmount || 0,
+      //     showInput: false,
+      //     customReason: "",
+      //   })) || [],
+      // );
     } else {
       setBookingDate(null);
       setBookingAmount("");
@@ -1416,42 +1430,39 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   //   ? dayjs(joiningDate).isBefore(dayjs(), "month")
   //   : false;
 
-  // const deductionsTotal = fields?.reduce(
+  // Only used by the Step 2 summary box, which is commented out in the JSX
+  // (Preview Details shows the summary now). Re-enable together with it.
+  // const deductionsTotal = (fields || []).reduce(
+  //   (sum, item) => sum + Number(item.amount || 0),
+  //   0,
+  // );
+  // const oneTimeDeductionTotal = (oneTimePayments || []).reduce(
   //   (sum, item) => sum + Number(item.amount || 0),
   //   0,
   // );
 
-  // const oneTimeDeductionTotal = oneTimePayments?.reduce(
-  //   (sum, item) => sum + Number(item.amount || 0),
-  //   0,
-  // );
-  // const [proRateRent, setProRateRent] = useState(0);
+  // Rent for the rest of the joining month (joining day included), to the rupee.
+  const proRateRent = (() => {
+    if (!joiningDate || !rentAmount) return 0;
+    const date = dayjs(joiningDate);
+    if (!date.isValid()) return 0;
+    const totalDays = date.daysInMonth();
+    const remainingDays = totalDays - date.date() + 1;
+    return Math.round((Number(rentAmount) / totalDays) * remainingDays);
+  })();
 
-  // useEffect(() => {
-  //   if (!joiningDate || !rentAmount) {
-  //     setProRateRent(0);
-  //     return;
-  //   }
-
-  //   const date = dayjs(joiningDate);
-  //   const totalDays = date.daysInMonth();
-  //   const remainingDays = totalDays - date.date() + 1;
-
-  //   const amount = Math.round((Number(rentAmount) / totalDays) * remainingDays);
-
-  //   setProRateRent(amount);
-  // }, [joiningDate, rentAmount, customRentEnable]);
-
-  // const summaryRent =
-  //   customRentEnable && Number(customRent) > 0
-  //     ? Number(customRent)
-  //     : isGracePeriodApplicable
-  //       ? Number(rentAmount || 0)
-  //       : collectFullRent
-  //         ? Number(rentAmount || 0)
-  //         : isjoiningBased
-  //           ? Number(rentAmount || 0)
-  //           : Number(proRateRent || 0);
+  // First-month base rent: custom > grace period / collect full / joining-date
+  // billing (full rent) > pro-rata. Shown on Preview Details (estimate only).
+  const summaryRent =
+    customRentEnable && Number(customRent) > 0
+      ? Number(customRent)
+      : isGracePeriodApplicable
+        ? Number(rentAmount || 0)
+        : collectFullRent
+          ? Number(rentAmount || 0)
+          : isjoiningBased
+            ? Number(rentAmount || 0)
+            : Number(proRateRent || 0);
 
   // const totalSummary =
   //   Number(advanceAmount || 0) +
@@ -1464,6 +1475,26 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
   const labelOf = (options, value) =>
     options?.find((option) => String(option.value) === String(value))?.label ||
     "";
+
+  // Preview text for the chosen payment account:
+  // "<account holder name> - <bankName if isBank> / <accountType if isUpi>";
+  // other accounts (cash, card…) show their accountType,
+  // e.g. "mathubala - kvb / UPI", "mathubala - kvb", "jasvika - CASH".
+  const paymentLabel = (value) => {
+    const bank = state.UsersList?.availableBedList?.bankDetails?.find(
+      (item) => String(item?.bankId) === String(value),
+    );
+    if (!bank) return "";
+    const name = String(bank.accountHolderName || "").trim();
+    const detail = [
+      bank.isBank ? bank.bankName : "",
+      bank.isUpi || (!bank.isBank && !bank.isUpi) ? bank.accountType : "",
+    ]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join(" / ");
+    return [name, detail].filter(Boolean).join(" - ");
+  };
 
   const bedLabel = (beds, bedId) =>
     (beds || []).find((bed) => String(bed?.bedId) === String(bedId))?.bedName ||
@@ -1545,7 +1576,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       joiningDate: formatDisplayDate(isBookingTab ? bookingJoiningDate : joiningDate),
       bookingDate: formatDisplayDate(bookingDate),
       bookingAmount,
-      modeOfPayment: labelOf(paymentOptionsV1, modeOfPayment),
+      modeOfPayment: paymentLabel(modeOfPayment),
       transactionId,
       rentAmount,
       advanceAmount: isAdvanceRefused ? "" : advanceAmount,
@@ -1554,24 +1585,16 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       oneTime: formatPayload(oneTimePayments),
       collectFullRent,
       customRent: customRentEnable ? customRent : "",
-      // First-month rent, same rules the form shows (estimate for Preview only).
+      // First-month rent: same rules and amount as summaryRent (estimate only).
       rentMode:
         customRentEnable && Number(customRent) > 0
           ? "custom"
-          : collectFullRent || isjoiningBased
-            ? "full"
-            : "prorated",
-      rentFirst:
-        customRentEnable && Number(customRent) > 0
-          ? Number(customRent)
-          : collectFullRent || isjoiningBased
-            ? Number(rentAmount) || 0
-            : estimateFirstCharge(
-              { billingUnit: "MONTHLY", amount: rentAmount },
-              joiningDate,
-              true,
-              false,
-            ),
+          : isGracePeriodApplicable
+            ? "grace"
+            : collectFullRent || isjoiningBased
+              ? "full"
+              : "prorated",
+      rentFirst: summaryRent,
       amenityProRate,
       amenities: isBookingTab
         ? []
@@ -1623,7 +1646,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
 
   const footer = (
     <div className={TENANT_FOOTER_CLASS}>
-      <button
+      <button data-testid="add-tenant-booking-checkin-save-draft-btn"
         type="button"
         disabled={draftSaving}
         onClick={onSaveDraft}
@@ -1638,7 +1661,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
           "Save Draft"
         )}
       </button>
-      <button type="button" onClick={handleNext} className={TENANT_BTN_PRIMARY}>
+      <button data-testid="add-tenant-booking-checkin-next-btn" type="button" onClick={handleNext} className={TENANT_BTN_PRIMARY}>
         Next <ArrowRight color="#FFFFFF" size="16" />
       </button>
     </div>
@@ -1649,7 +1672,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
       <div className="flex justify-between">
         <div className="flex bg-[#ECEEF0] p-1 rounded-lg w-fit mb-6">
           {!bookingOnly && (
-            <button
+            <button data-testid="add-tenant-booking-checkin-check-in-btn"
               onClick={() => {
                 setActiveTab("checkin");
                 dispatch({ type: "ERROR_BOOKING_REMOVE" });
@@ -1662,7 +1685,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
               Check-In
             </button>
           )}
-          <button
+          <button data-testid="add-tenant-booking-checkin-booking-btn"
             onClick={() => setActiveTab("booking")}
             className={`px-4 py-1.5 text-sm rounded-md ${activeTab === "booking"
               ? "bg-white shadow text-[#1E45E1]"
@@ -1673,7 +1696,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
           </button>
         </div>
 
-        <Add
+        <Add data-testid="add-tenant-booking-checkin-close-icon"
           size="24"
           color="#FF0000"
           onClick={handleClose}
@@ -1692,7 +1715,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 className="datepicker-wrapper relative w-full"
                 ref={bookingDateRef}
               >
-                <DatePicker
+                <DatePicker data-testid="add-tenant-booking-checkin-booking-date"
                   className={datePickerClass(!!bookingDateError)}
                   format="DD/MM/YYYY"
                   placeholder="DD/MM/YYYY"
@@ -1713,7 +1736,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
               <label className="text-sm font-medium text-[#222222] mb-2 block">
                 Booking Amount <span className="text-red-500 text-xl">*</span>
               </label>
-              <AmountInput
+              <AmountInput data-testid="add-tenant-booking-checkin-booking-amount-input"
                 inputRef={bookingAmountRef}
                 value={bookingAmount}
                 onChange={handleBookingAmountChange}
@@ -1733,7 +1756,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
 
             <div className="datepicker-wrapper relative w-full mt-1 ">
               <div className="datepicker-wrapper relative w-full">
-                <DatePicker
+                <DatePicker data-testid="add-tenant-booking-checkin-joining-date-tentative-date"
                   // ref={joiningDateRef}
                   className={datePickerClass(!!joiningDateError)}
                   format="DD/MM/YYYY"
@@ -1765,7 +1788,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 </label>
               </div>
               <div className="relative inline-block group">
-                <button
+                <button data-testid="add-tenant-booking-checkin-bed-layout-view-btn"
                   onClick={() => {
                     if (bookingJoiningDate) {
                       handleBedLayoutPreview("booking-way");
@@ -1794,7 +1817,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 <label className="text-sm font-medium text-[#222222] mb-2 block">
                   Floor <span className="text-red-500 text-xl">*</span>
                 </label>
-                <Select
+                <div data-testid="add-tenant-booking-checkin-floor-select" className="contents"><Select
                   options={floorOptions}
                   value={
                     floorOptions.find(
@@ -1803,7 +1826,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                   }
                   onChange={handleBookingFloorChange}
                   styles={fieldSelectStyles(!!floorError)}
-                />
+                /></div>
                 {floorError && (
                   <ErrorMessage message={floorError} type="error" />
                 )}
@@ -1812,7 +1835,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 <label className="text-sm font-medium text-[#222222] mb-2 block">
                   Room <span className="text-red-500 text-xl">*</span>
                 </label>
-                <Select
+                <div data-testid="add-tenant-booking-checkin-room-select" className="contents"><Select
                   isDisabled={!bookingJoiningDate || !bookingFloor}
                   options={bookingRoomOptions}
                   value={
@@ -1822,14 +1845,14 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                   }
                   onChange={handleBookingRoomChange}
                   styles={fieldSelectStyles(!!roomError)}
-                />
+                /></div>
                 {roomError && <ErrorMessage message={roomError} type="error" />}
               </div>
               <div ref={bedRef}>
                 <label className="text-sm font-medium text-[#222222] mb-2 block">
                   Bed <span className="text-red-500 text-xl">*</span>
                 </label>
-                <Select
+                <div data-testid="add-tenant-booking-checkin-bed-select" className="contents"><Select
                   isDisabled={!bookingRoom}
                   options={
                     availableBed
@@ -1865,7 +1888,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                   }
                   onChange={handleBookingBedChange}
                   styles={fieldSelectStyles(!!state.Booking?.bookingBedError)}
-                />
+                /></div>
 
                 <div className="">
                   {state.Booking?.bookingBedError ? (
@@ -1913,7 +1936,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 <span className="text-red-500 text-xl">*</span>
               </label>
 
-              <Select
+              <div data-testid="add-tenant-booking-checkin-mode-of-transaction-select" className="contents"><Select
                 options={paymentOptionsV1}
                 onChange={(selectedOption) =>
                   handleModeOfPaymentChange(selectedOption?.value)
@@ -1938,7 +1961,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                   GroupHeading,
                   IndicatorSeparator: () => null,
                 }}
-              />
+              /></div>
               {paymentError && (
                 <ErrorMessage message={paymentError} type="error" />
               )}
@@ -1951,7 +1974,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                 </span>
               </label>
 
-              <input
+              <input data-testid="add-tenant-booking-checkin-transaction-id-input"
                 value={transactionId}
                 onChange={(e) => handleTransactionId(e)}
                 placeholder="Enter Transaction ID"
@@ -1995,7 +2018,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
               { value: "LONG", label: "Long stay" },
               { value: "SHORT", label: "Short stay" },
             ].map((option) => (
-              <button
+              <button data-testid={`add-tenant-booking-checkin-stay-type-btn-${option.value}`}
                 key={option.value}
                 type="button"
                 onClick={() => setStayType(option.value)}
@@ -2017,7 +2040,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                     Joining Date <span className="text-red-500 text-xl">*</span>
                   </label>
                   <div className="datepicker-wrapper relative w-full">
-                    <DatePicker
+                    <DatePicker data-testid="add-tenant-booking-checkin-joining-date"
                       className={datePickerClass(!!checkInJoiningDateError)}
                       format="DD/MM/YYYY"
                       placeholder="DD/MM/YYYY"
@@ -2049,7 +2072,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                     </div>
 
                     <div className="relative inline-block group">
-                      <button
+                      <button data-testid="add-tenant-booking-checkin-bed-layout-view-btn-2"
                         onClick={() => {
                           if (joiningDate) {
                             handleBedLayoutPreview("checkin-way");
@@ -2078,8 +2101,8 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       <label className="text-sm font-medium text-[#222222] mb-2 block">
                         Floor <span className="text-red-500 text-xl">*</span>
                       </label>
-                      <Select
-                        disabled={!joiningDate}
+                      <div data-testid="add-tenant-booking-checkin-floor-select-2" className="contents"><Select
+                        isDisabled={!joiningDate}
                         options={floorOptions}
                         value={
                           floorOptions.find(
@@ -2088,7 +2111,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                         }
                         onChange={handleCheckinFloorChange}
                         styles={fieldSelectStyles(!!checkInFloorError)}
-                      />
+                      /></div>
                       {checkInFloorError && (
                         <ErrorMessage message={checkInFloorError} type="error" />
                       )}
@@ -2097,7 +2120,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       <label className="text-sm font-medium text-[#222222] mb-2 block">
                         Room <span className="text-red-500 text-xl">*</span>
                       </label>
-                      <Select
+                      <div data-testid="add-tenant-booking-checkin-room-select-2" className="contents"><Select
                         isDisabled={!joiningDate || !checkinFloor}
                         options={checkinRoomOptions}
                         value={
@@ -2108,7 +2131,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                         }
                         onChange={handleCheckinRoomChange}
                         styles={fieldSelectStyles(!!checkInRoomError)}
-                      />
+                      /></div>
                       {checkInRoomError && (
                         <ErrorMessage message={checkInRoomError} type="error" />
                       )}
@@ -2117,8 +2140,8 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       <label className="text-sm font-medium text-[#222222] mb-2 block">
                         Bed <span className="text-red-500 text-xl">*</span>
                       </label>
-                      <Select
-                        disabled={!joiningDate}
+                      <div data-testid="add-tenant-booking-checkin-bed-select-2" className="contents"><Select
+                        isDisabled={!joiningDate}
                         options={
                           availableCheckinBed
                             ? availableCheckinBed
@@ -2153,7 +2176,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                         }
                         onChange={handleCheckinBedChange}
                         styles={fieldSelectStyles(!!checkInBedError)}
-                      />
+                      /></div>
                       {checkInBedError && (
                         <ErrorMessage message={checkInBedError} type="error" />
                       )}
@@ -2182,7 +2205,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       Refuse this amount
                     </span>
 
-                    <button
+                    <button data-testid="add-tenant-booking-checkin-refuse-this-amount-btn"
                       type="button"
                       onClick={() => {
                         setIsAdvanceRefused(!isAdvanceRefused);
@@ -2216,7 +2239,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                             Refundable Amount
                           </label>
                         </div>
-                        <AmountInput
+                        <AmountInput data-testid="add-tenant-booking-checkin-advance-amount-input"
                           inputRef={advanceAmountRef}
                           value={advanceAmount}
                           onChange={handleAdvanceAmount}
@@ -2263,7 +2286,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                                     <div className="flex items-start gap-[14px]">
                                       <div className="min-w-0 flex-1">
                                         {!item.showInput ? (
-                                          <Select
+                                          <div data-testid={`add-tenant-booking-checkin-select-${index}`} className="contents"><Select
                                             menuPlacement="top"
                                             // menuPosition="fixed"
                                             options={filteredOptions}
@@ -2293,10 +2316,10 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                                             }}
                                             isDisabled={item.reason === "maintenance"}
                                             styles={fieldSelectStyles()}
-                                          />
+                                          /></div>
                                         ) : (
                                           <>
-                                            <input
+                                            <input data-testid={`add-tenant-booking-checkin-custom-reason-input-${index}`}
                                               type="text"
                                               className={fieldClass(!!errors[index]?.reason)}
                                               placeholder="Enter custom reason"
@@ -2321,7 +2344,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                                       </div>
 
                                       <div className="min-w-0 flex-1">
-                                        <AmountInput
+                                        <AmountInput data-testid={`add-tenant-booking-checkin-input-change-amount-input-${index}`}
                                           value={item.amount}
                                           placeholder="Enter amount"
                                           ariaLabel={`Non refundable amount ${index + 1}`}
@@ -2342,7 +2365,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                                         )}
                                       </div>
                                     </div>
-                                    <button
+                                    <button data-testid={`add-tenant-booking-checkin-remove-field-btn-${index}`}
                                       type="button"
                                       aria-label={`Remove charge ${index + 1}`}
                                       onClick={() => handleRemoveField(index)}
@@ -2355,7 +2378,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                               })}
                             </div>
                           )}
-                          <button
+                          <button data-testid="add-tenant-booking-checkin-add-btn"
                             type="button"
                             disabled={isAdvanceRefused}
                             onClick={handleAddField}
@@ -2393,7 +2416,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       Rental amount-Base ₹(INR){" "}
                       <span className="text-red-500 text-xl">*</span>
                     </label>
-                    <AmountInput
+                    <AmountInput data-testid="add-tenant-booking-checkin-rental-amount-base-inr-input"
                       inputRef={rentAmountRef}
                       value={rentAmount}
                       onChange={handleRentAmountChange}
@@ -2418,7 +2441,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                       <div>
                         <div className="flex items-center  justify-between px-1 py-3">
                           <div className="flex items-center gap-2 ">
-                            <input
+                            <input data-testid="add-tenant-booking-checkin-checkbox-change-checkbox"
                               type="checkbox"
                               checked={collectFullRent}
                               onChange={handleCheckboxChange}
@@ -2437,7 +2460,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                           </div>
                           {collectFullRent && (
                             <div>
-                              <button
+                              <button data-testid="add-tenant-booking-checkin-add-custom-rent-btn"
                                 onClick={() => {
                                   handleAddCustomRent();
                                 }}
@@ -2475,13 +2498,13 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                             <div className="relative min-w-[220px]">
                               {customRentEditMode ? (
                                 <>
-                                  <AmountInput
+                                  <AmountInput data-testid="add-tenant-booking-checkin-custom-rent-change-input"
                                     value={customRent}
                                     onChange={handleCustomRentChange}
                                     className="!pr-[64px]"
                                   />
 
-                                  <button
+                                  <button data-testid="add-tenant-booking-checkin-set-btn"
                                     onClick={() => setCustomRentEditMode(false)}
                                     className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600"
                                   >
@@ -2494,7 +2517,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
                                     ₹ {customRent || 0}
                                   </span>
 
-                                  <button
+                                  <button data-testid="add-tenant-booking-checkin-custom-rent-edit-mode-btn"
                                     onClick={() => setCustomRentEditMode(true)}
                                     className="text-[#1E45E1]"
                                   >
@@ -2749,7 +2772,7 @@ const AddTenantBookingCheckin = forwardRef(function AddTenantBookingCheckin(
               {
                 isDev &&
 
-                <TenantAmenitiesSection
+                <TenantAmenitiesSection data-testid="add-tenant-booking-checkin-selected-amenities-input"
                   selected={selectedAmenities}
                   onChange={setSelectedAmenities}
                   proRate={amenityProRate}
