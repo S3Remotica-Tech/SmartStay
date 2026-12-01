@@ -14,6 +14,7 @@ import {
 } from "../../../DesignSystem";
 import Logout from "../../../Components/Logout";
 import { PLAN_MOCK } from "./myProfileMock";
+import HostelSwitcher from "./HostelSwitcher";
 import { BILL_TEMPLATES_V2 } from "../../../DesignSystem/flags";
 
 // Settings layout on Design System v2 (Figma 153:2496): top bar, grouped
@@ -89,9 +90,12 @@ const NAV_GROUPS = [
     items: [
       {
         id: "billing",
-        label: "Subscription & billing",
+        label: "Billing & plans",
         icon: DsIcons.banknotes,
-        subs: [["Subscription", "subscription", ["allplans"]]],
+        subs: [
+          ["Billing", "subscription"],
+          ["Plans", "allplans"],
+        ],
       },
     ],
   },
@@ -165,6 +169,8 @@ function SettingsShellV2() {
           </span>
           <span className="text-[18px] font-semibold leading-[26px] text-[color:var(--ds-text-default)]">Settings</span>
         </div>
+        <span aria-hidden="true" className="hidden h-[20px] w-[1px] shrink-0 bg-[var(--ds-border-default)] sm:block" />
+        <HostelSwitcher planName={PLAN_MOCK.planName} onGo={goTo} />
         <span className="flex-1" />
         <DsSearchField
           value={search}

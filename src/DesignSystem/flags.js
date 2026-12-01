@@ -30,3 +30,7 @@ export const ROLES_PERMISSIONS_V2 = import.meta.env.VITE_ROLES_PERMISSIONS_V2 ==
 // Staff on v2, laid out like Manage PG: Settings → Roles & permissions → Staff replaces the old screen
 // (route `user`); unset, the old screen renders. VITE_STAFF_V2=true.
 export const STAFF_V2 = import.meta.env.VITE_STAFF_V2 === "true";
+// Subscription & billing on v2: Settings → Billing & plans → Billing (route `subscription`) and Plans
+// (route `allplans`) replace the old screens; unset, the old screens render. VITE_SUBSCRIPTION_V2=true.
+// Plan: src/Pages/Settings/V2/Subscription/plan.md.
+export const SUBSCRIPTION_V2 = import.meta.env.VITE_SUBSCRIPTION_V2 === "true";

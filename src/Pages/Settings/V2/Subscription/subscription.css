@@ -1,0 +1,150 @@
+/*
+ * Subscription & billing v2 — motion only (layout and colour stay in Tailwind
+ * classes on the components). Everything is scoped under .ds .sub-* and
+ * switched off for people who ask for reduced motion.
+ */
+
+/* Billing colours from Figma "Billing cards" 5221:143609 / "Upgrade"
+   5213:138607 that the shared tokens don't have. On every .ds root (not just
+   the page) because DsDialog / DsDrawer portal to <body> with their own root.
+   The --sub- prefix keeps them from clashing with anything else. */
+.ds {
+  --sub-paid: #038c3d;
+  --sub-amber: #f59e0b;
+  --sub-amber-text: #b45309;
+  --sub-amber-soft: #fef3c6;
+  --sub-amber-border: #fde68a;
+  --sub-amber-cta-bg: #fdf7ee;
+  --sub-amber-cta: #f99d1a;
+  --sub-violet: var(--ds-violet-600);
+  --sub-violet-hover: #6d28d9;
+  --sub-danger-border: #ffd9d9;
+  --sub-danger-line: #ffc9c9;
+  --sub-trial-border: #c7d0f8;
+  --sub-muted: #99a1af;
+  --sub-gradient-primary: linear-gradient(135deg, var(--ds-bg-primary) 0%, #6366f1 100%);
+  --sub-gradient-amber: linear-gradient(135deg, #ffcc00 0%, #f97316 100%);
+  --sub-gradient-ribbon: linear-gradient(90deg, #f99a16 0%, #f1d563 100%);
+  --sub-gradient-expired: linear-gradient(180deg, #fff6f6 4%, #ffffff 83%);
+  --sub-gradient-card-blue: linear-gradient(180deg, #f5f7ff 0%, #ffffff 55%);
+  --sub-gradient-card-amber: linear-gradient(180deg, #fffdf8 0%, #ffffff 55%);
+  --sub-gradient-card-violet: linear-gradient(180deg, #faf7ff 0%, #ffffff 55%);
+  --sub-gradient-banner: linear-gradient(90deg, #fff8e6 0%, #fffdf5 100%);
+}
+
+/* Cards rise in once, staggered with an inline animation-delay. */
+@keyframes sub-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ds .sub-rise {
+  animation: sub-rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A soft diagonal light that sweeps across a card: once on load for the
+   highlighted card (.sub-shine-once), and on hover for the rest. */
+@keyframes sub-sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.ds .sub-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ds .sub-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-120%) skewX(-18deg);
+  z-index: 1;
+}
+
+.ds .sub-shine:hover::after,
+.ds .sub-shine.sub-shine-once::after {
+  animation: sub-sheen 1100ms ease-out 1 both;
+}
+
+.ds .sub-shine.sub-shine-once::after {
+  animation-delay: 450ms;
+}
+
+/* Plan cards lift a little on hover. */
+.ds .sub-lift {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.ds .sub-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(16, 24, 40, 0.18);
+}
+
+/* Glow behind the plan icon tile. */
+.ds .sub-glow {
+  box-shadow: 0 8px 20px -6px rgba(30, 69, 225, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ds .sub-glow-amber {
+  box-shadow: 0 8px 20px -6px rgba(249, 154, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Progress fill grows from 0 on first paint. */
+@keyframes sub-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ds .sub-grow {
+  transform-origin: left center;
+  animation: sub-grow 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+}
+
+/* Expandable "…and N more" feature list. */
+.ds .sub-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms ease;
+}
+
+.ds .sub-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.ds .sub-collapse > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds .sub-rise,
+  .ds .sub-grow,
+  .ds .sub-shine::after {
+    animation: none !important;
+  }
+
+  .ds .sub-lift,
+  .ds .sub-lift:hover,
+  .ds .sub-collapse {
+    transition: none;
+    transform: none;
+  }
+}

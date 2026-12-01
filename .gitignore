@@ -9,3 +9,4 @@ coverage
 /coverage
 /dist
 dist
+.env.development.local

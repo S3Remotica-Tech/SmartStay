@@ -120,7 +120,7 @@ import AddTemplate from "../Pages/Settings/Agreement/AddTemplate";
 import NewInvoice from "../Pages/Bills/NewInvoice";
 import BillTemplates from "../Pages/Settings/BillTemplates/BillTemplates";
 import CustomTooltip from "../Utils/CustomTooltip";
-import { AGREEMENTS_V2, AMENITIES_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, COMPLAINT_TYPES_V2, ELECTRICITY_V2, EXPENSE_CATEGORIES_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, ROLES_PERMISSIONS_V2, SETTINGS_V2, STAFF_V2, VENDOR_CATEGORIES_V2 } from "../DesignSystem/flags";
+import { AGREEMENTS_V2, AMENITIES_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, COMPLAINT_TYPES_V2, ELECTRICITY_V2, EXPENSE_CATEGORIES_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, ROLES_PERMISSIONS_V2, SETTINGS_V2, STAFF_V2, SUBSCRIPTION_V2, VENDOR_CATEGORIES_V2 } from "../DesignSystem/flags";
 import SettingsShellV2 from "../Pages/Settings/V2/SettingsShellV2";
 import MyProfileV2 from "../Pages/Settings/V2/MyProfileV2";
 import ManagePgV2 from "../Pages/Settings/V2/ManagePg/ManagePgV2";
@@ -135,6 +135,7 @@ import ComplaintTypesV2 from "../Pages/Settings/V2/ListsCategories/ComplaintType
 import AmenitiesV2 from "../Pages/Settings/V2/Amenities/AmenitiesV2";
 import RolesPermissionsV2 from "../Pages/Settings/V2/RolesPermissions/RolesPermissionsV2";
 import StaffV2 from "../Pages/Settings/V2/Staff/StaffV2";
+import SubscriptionV2 from "../Pages/Settings/V2/Subscription/SubscriptionV2";
 
 function Sidebar() {
   // Laptop density (index.css): only the logged-in product, not login/landing.
@@ -801,8 +802,8 @@ function Sidebar() {
               <Route path="manage-pg" element={<SettingManage />} />
               <Route path="manage-pg-new" element={MANAGE_PG_V2 ? <ManagePgV2 /> : <ManagePg />} />
               <Route path="security" element={<SettingSecurity />} />
-              <Route path="subscription" element={<SettingSubscription />} />
-              <Route path="allplans" element={<AllPlans />} />
+              <Route path="subscription" element={SUBSCRIPTION_V2 ? <SubscriptionV2 /> : <SettingSubscription />} />
+              <Route path="allplans" element={SUBSCRIPTION_V2 ? <SubscriptionV2 page="plans" /> : <AllPlans />} />
 
               <Route path="integration" element={<SettingIntergration />} />
               <Route path="electricity" element={ELECTRICITY_V2 ? <ElectricityV2 /> : <SettingsElectricityNew />} />
