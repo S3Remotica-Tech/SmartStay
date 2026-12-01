@@ -45,7 +45,7 @@ function PgList() {
   const isDev = import.meta.env.MODE === "development";
   const [showHostelDetails, setShowHostelDetails] = useState("");
 
-  const [visibleRange, setVisibleRange] = useState([0, 2]);
+  const [visibleRange, setVisibleRange] = useState([0, 3]);
   const [statusfilter, setStatusFilter] = useState({
     value: "ALL",
     label: "All",
@@ -235,7 +235,7 @@ function PgList() {
         // setKey(lastFloor?.id?.toString() || "");
         setFloorName(lastFloor?.name || "");
 
-        const newStart = Math.max(0, lastIndex - 2);
+        const newStart = Math.max(0, lastIndex - 3);
         const newEnd = lastIndex;
         setVisibleRange([newStart, newEnd]);
       } else {
@@ -740,7 +740,7 @@ function PgList() {
               //               <div className="flex flex-col md:flex-row gap-0 bg-[#F8FAFC] rounded-md h-screen min-h-0 overflow-hidden
               //  ">
               <div className="flex flex-col md:flex-row gap-0 bg-[#F8FAFC] rounded-md flex-1 min-h-0 overflow-hidden">
-                <div className="sticky top-0 self-start z-10 bg-white p-2 shrink-0">
+                <div className="z-10 bg-white p-2 shrink-0 self-stretch overflow-y-auto">
                   <div className="flex justify-center mb-2">
                     <div
                       data-testid="pg-floors-prev"
@@ -755,14 +755,14 @@ function PgList() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-center bg-white">
+                  <div className="flex flex-col items-center bg-white w-full">
                     {floorList?.map((floor, index) =>
                       index >= visibleRange[0] && index <= visibleRange[1] ? (
                         <div
                           key={floor.id}
                           data-testid={`pg-floor-${floor.name}`}
                           onClick={() => handleFloorClick(floor.id, floor.name)}
-                          className={`mb-3 flex flex-col justify-center items-center rounded-xl h-24 w-24 cursor-pointer
+                          className={`mb-3 flex flex-col justify-center items-center rounded-xl h-24 w-24 shrink-0 overflow-hidden cursor-pointer
                     ${Number(floorClick) === Number(floor.id) ? "bg-blue-50 border-2 border-[#1E45E1]" : "bg-white border-1 border-gray-300"}`}
                         >
                           <div

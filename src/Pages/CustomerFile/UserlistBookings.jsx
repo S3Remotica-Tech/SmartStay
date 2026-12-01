@@ -1471,7 +1471,9 @@ const EmailInputRef = useRef(null);
 
                                     <div data-testid={`userlist-bookings-edit-action-${customer.id}`}
                                       className="d-flex align-items-center"
-                                      onClick={() => handleEdit(customer)}
+                                      onClick={() => {
+                                        if (!bookingEditPermissionError) handleEdit(customer);
+                                      }}
                                       style={{
                                         cursor: bookingEditPermissionError ? "not-allowed" : "pointer",
 

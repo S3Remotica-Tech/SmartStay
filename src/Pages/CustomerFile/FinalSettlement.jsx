@@ -160,7 +160,7 @@ function FinalSettlement() {
         numericValue = "";
       }
 
-      updatedFields[index].amount = numericValue;
+      fieldData.amount = numericValue;
 
       if (updatedErrors[index]) updatedErrors[index].amount = "";
     }
@@ -651,7 +651,7 @@ function FinalSettlement() {
             discountAmount: Number(discount) || 0,
             deductions: Finalsettelmenntdata,
             shouldCollectFullRent: collectFullRent,
-            customRent: collectFullRent ? amount : "",
+            customRent: collectFullRent ? Number(amount) : "",
           },
         },
       });

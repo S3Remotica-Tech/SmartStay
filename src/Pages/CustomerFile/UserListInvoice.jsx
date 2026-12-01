@@ -172,6 +172,7 @@ function UserListInvoice() {
   const [deleteId, setDeleteId] = useState("");
 
   const handleDeleteInvoice = (details) => {
+    if (!canDeleteInvoice) return;
     setShowDeleteform(true)
     setDeleteId(details?.invoiceId)
   }

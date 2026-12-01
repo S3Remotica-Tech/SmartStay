@@ -362,7 +362,7 @@ function DirectCheckin({ tenantDetails, show, handleClose }) {
       isHasError = true;
     }
     if (Number(RoomRent) <= 0) {
-      setRoomRentError("Please Enter  Rental Amount");
+      setRoomRentError("Please Enter Rental Amount");
       isHasError = true;
     }
 
