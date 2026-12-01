@@ -1645,19 +1645,16 @@ function AddTenant({
     }
   }, [state.UsersList?.additionalUpdateError]);
 
-  const step2Ref = useRef(null);
+  // The form body is the only scroll area. Every step change (Next, Back, Edit, the
+  // stepper) brings it back to the top, so the next step always starts from its first field.
+  const scrollAreaRef = useRef(null);
 
   useEffect(() => {
     if (step === 2) setStep2Opened(true);
   }, [step]);
 
   useEffect(() => {
-    if (step) {
-      step2Ref.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    scrollAreaRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
   }, [step]);
 
   if (!showMenu) return null;
@@ -1704,7 +1701,10 @@ function AddTenant({
                 </div>
               )}
               {/* The only scroll area; footers inside it are sticky. */}
-              <div className="show-scrolls flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-[4px] px-[4px] pt-[4px]">
+              <div
+                ref={scrollAreaRef}
+                className="show-scrolls flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-[4px] px-[4px] pt-[4px]"
+              >
                 <div>
                   {step === 1 && (
                     <div className="grid grid-cols-12 gap-3">
@@ -2299,10 +2299,7 @@ function AddTenant({
                   )}
 
                   {step2Opened && (
-                    <div
-                      ref={step === 2 ? step2Ref : null}
-                      className={step === 2 ? "" : "hidden"}
-                    >
+                    <div className={step === 2 ? "" : "hidden"}>
                       <AddTenantBookingCheckin
                         ref={step2Api}
                         handleClose={requestClose}
@@ -2321,7 +2318,7 @@ function AddTenant({
                   )}
 
                   {step === 3 && (
-                    <div className="space-y-6" ref={step2Ref}>
+                    <div className="space-y-6">
                       <div>
                         <div className="flex justify-between">
                           <h5 className="flex items-center text-[18px] font-semibold text-gray-800">
@@ -2910,7 +2907,7 @@ function AddTenant({
                   )}
 
                   {step === STEP_PREVIEW && step2Summary && (
-                    <div ref={step2Ref}>
+                    <div>
                       <h5 className="mb-3 flex items-center text-[18px] font-semibold text-gray-800">
                         <span className="w-1 h-5 bg-[#0038AC] rounded mr-2"></span>
                         Preview Details

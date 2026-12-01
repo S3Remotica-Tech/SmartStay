@@ -53,6 +53,9 @@ const FLOORS = [
   { id: 4, name: "Third" },
 ];
 
+// The sidebar shows four floors at a time; this list has one more than fits.
+const FIVE_FLOORS = [...FLOORS, { id: 5, name: "Fourth" }];
+
 const buildState = ({ floors = FLOORS, login = {}, usersList = {}, perm } = {}) => {
   const base = perm || permissionState("Paying Guests");
   return {
@@ -97,9 +100,12 @@ describe("PgList", () => {
     expect(screen.getByTestId("pg-floor-Second")).toBeInTheDocument();
   });
 
-  it("only shows a window of three floors at first", () => {
-    setup();
-    expect(screen.queryByTestId("pg-floor-Third")).not.toBeInTheDocument();
+  it("only shows a window of four floors at first", () => {
+    setup({ floors: FIVE_FLOORS });
+    ["Ground", "First", "Second", "Third"].forEach((name) =>
+      expect(screen.getByTestId("pg-floor-" + name)).toBeInTheDocument(),
+    );
+    expect(screen.queryByTestId("pg-floor-Fourth")).not.toBeInTheDocument();
   });
 
   it("selects the first floor and passes it to the details panel", async () => {
@@ -118,15 +124,16 @@ describe("PgList", () => {
   });
 
   it("next arrow selects the next floor and scrolls the window", async () => {
-    setup();
+    setup({ floors: FIVE_FLOORS });
     const next = screen.getByTestId("pg-floors-next");
     fireEvent.click(next);
     fireEvent.click(next);
     fireEvent.click(next);
+    fireEvent.click(next); // fifth floor: beyond the four-floor window
     await waitFor(() =>
-      expect(screen.getByTestId("mock-hostel-details")).toHaveTextContent("floor:4|"),
+      expect(screen.getByTestId("mock-hostel-details")).toHaveTextContent("floor:5|"),
     );
-    expect(screen.getByTestId("pg-floor-Third")).toBeInTheDocument();
+    expect(screen.getByTestId("pg-floor-Fourth")).toBeInTheDocument();
     expect(screen.queryByTestId("pg-floor-Ground")).not.toBeInTheDocument();
   });
 
