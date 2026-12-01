@@ -78,6 +78,8 @@
   /* Radius */
   --ds-radius-sm: 8px;
   --ds-radius-md: 12px;
+  /* Icon tiles and stat tiles in summary cards (Figma 238:305). */
+  --ds-radius-tile: 10px;
   --ds-radius-full: 999px;
 
   /* Effects */

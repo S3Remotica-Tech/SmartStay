@@ -120,7 +120,7 @@ import AddTemplate from "../Pages/Settings/Agreement/AddTemplate";
 import NewInvoice from "../Pages/Bills/NewInvoice";
 import BillTemplates from "../Pages/Settings/BillTemplates/BillTemplates";
 import CustomTooltip from "../Utils/CustomTooltip";
-import { AGREEMENTS_V2, AMENITIES_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, COMPLAINT_TYPES_V2, ELECTRICITY_V2, EXPENSE_CATEGORIES_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, SETTINGS_V2, VENDOR_CATEGORIES_V2 } from "../DesignSystem/flags";
+import { AGREEMENTS_V2, AMENITIES_V2, BILL_TEMPLATES_V2, BILLING_RULE_V2, COMPLAINT_TYPES_V2, ELECTRICITY_V2, EXPENSE_CATEGORIES_V2, MANAGE_PG_V2, NOTIFICATIONS_V2, ROLES_PERMISSIONS_V2, SETTINGS_V2, STAFF_V2, VENDOR_CATEGORIES_V2 } from "../DesignSystem/flags";
 import SettingsShellV2 from "../Pages/Settings/V2/SettingsShellV2";
 import MyProfileV2 from "../Pages/Settings/V2/MyProfileV2";
 import ManagePgV2 from "../Pages/Settings/V2/ManagePg/ManagePgV2";
@@ -133,6 +133,8 @@ import ExpenseCategoriesV2 from "../Pages/Settings/V2/ExpenseCategories/ExpenseC
 import VendorCategoriesV2 from "../Pages/Settings/V2/ListsCategories/VendorCategoriesV2";
 import ComplaintTypesV2 from "../Pages/Settings/V2/ListsCategories/ComplaintTypesV2";
 import AmenitiesV2 from "../Pages/Settings/V2/Amenities/AmenitiesV2";
+import RolesPermissionsV2 from "../Pages/Settings/V2/RolesPermissions/RolesPermissionsV2";
+import StaffV2 from "../Pages/Settings/V2/Staff/StaffV2";
 
 function Sidebar() {
   // Laptop density (index.css): only the logged-in product, not login/landing.
@@ -824,8 +826,8 @@ function Sidebar() {
               <Route path="vendor-category" element={VENDOR_CATEGORIES_V2 ? <VendorCategoriesV2 /> : <VendorCategory />} />
               <Route path="complaints" element={COMPLAINT_TYPES_V2 ? <ComplaintTypesV2 /> : <SettingCompliance />} />
               <Route path="amenities" element={AMENITIES_V2 ? <AmenitiesV2 /> : <SettingAmenities />} />
-              <Route path="user" element={<SettingNewUser />} />
-              <Route path="role" element={<SettingNewRole />} />
+              <Route path="user" element={STAFF_V2 ? <StaffV2 /> : <SettingNewUser />} />
+              <Route path="role" element={ROLES_PERMISSIONS_V2 ? <RolesPermissionsV2 /> : <SettingNewRole />} />
               <Route path="agreement" element={AGREEMENTS_V2 ? <AgreementsV2 /> : <SettingAgreement />} />
               <Route path="add-template" element={<AddTemplate />} />
               <Route

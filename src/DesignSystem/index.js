@@ -40,4 +40,6 @@ export { default as DsTextarea } from "./components/DsTextarea";
 export { default as DsToggleMatrix } from "./components/DsToggleMatrix";
 export { default as DsChannelIcon } from "./components/DsChannelIcon";
 export { default as DsChoiceChips } from "./components/DsChoiceChips";
+export { default as DsStatTile } from "./components/DsStatTile";
+export { default as DsIconTile } from "./components/DsIconTile";
 export { default as useDialogFocus } from "./hooks/useDialogFocus";

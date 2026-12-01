@@ -24,3 +24,9 @@ export const VENDOR_CATEGORIES_V2 = import.meta.env.VITE_VENDOR_CATEGORIES_V2 ==
 export const COMPLAINT_TYPES_V2 = import.meta.env.VITE_COMPLAINT_TYPES_V2 === "true";
 // Amenities on v2 (Settings → Lists & categories → Amenities, with the assign-to-tenants drawer): VITE_AMENITIES_V2=true.
 export const AMENITIES_V2 = import.meta.env.VITE_AMENITIES_V2 === "true";
+// Roles & permissions on v2: Settings → Roles & permissions → Roles & permissions replaces the old screen
+// (route `role`); unset, the old screen renders. VITE_ROLES_PERMISSIONS_V2=true. Plan: docs/roles-permissions-v2-plan.md.
+export const ROLES_PERMISSIONS_V2 = import.meta.env.VITE_ROLES_PERMISSIONS_V2 === "true";
+// Staff on v2, laid out like Manage PG: Settings → Roles & permissions → Staff replaces the old screen
+// (route `user`); unset, the old screen renders. VITE_STAFF_V2=true.
+export const STAFF_V2 = import.meta.env.VITE_STAFF_V2 === "true";

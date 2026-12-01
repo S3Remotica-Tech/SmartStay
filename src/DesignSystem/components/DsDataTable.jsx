@@ -146,7 +146,8 @@ function DsDataTable({
 
   return (
     <div className="flex w-full flex-col gap-[12px]">
-      <div className="w-full overflow-x-auto rounded-[var(--ds-radius-sm)] border-[1px] border-solid border-[color:var(--ds-border-default)]">
+      {/* relative: keeps sr-only header text inside the scroll box so it can't widen the page. */}
+      <div className="relative w-full overflow-x-auto rounded-[var(--ds-radius-sm)] border-[1px] border-solid border-[color:var(--ds-border-default)]">
         <table className="w-full min-w-[920px] border-collapse" aria-busy={status === "loading"}>
           <caption className="sr-only">{caption}</caption>
           <thead>
