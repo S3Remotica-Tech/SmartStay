@@ -7,7 +7,7 @@
 // saga -> Addaccount API (POST /v2/users), same validation messages, same
 // server errors, same success toast + redirect to login. CreateAccount.jsx is
 // left untouched. Fields with no backend yet are shown but disabled.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "universal-cookie";
@@ -260,6 +260,24 @@ function NewSignupPage() {
     setOtpMessage("");
   };
 
+  // "Wrong email? Change email address": back to the form with the cursor in the
+  // Email field. (backToForm alone is also used after a server error, where the
+  // focus should stay with whatever field the error is under.)
+  const emailInputRef = useRef(null);
+  const focusEmailOnReturnRef = useRef(false);
+
+  const handleChangeEmail = () => {
+    focusEmailOnReturnRef.current = true;
+    backToForm();
+  };
+
+  useEffect(() => {
+    if (step === "form" && focusEmailOnReturnRef.current) {
+      focusEmailOnReturnRef.current = false;
+      emailInputRef.current?.focus();
+    }
+  }, [step]);
+
   // A server error (e.g. email already used) after the OTP step: go back to
   // the form, where the error shows under its field.
   useEffect(() => {
@@ -366,7 +384,7 @@ function NewSignupPage() {
           onSubmit={handleVerifyOtp}
           onEdit={handleOtpEdit}
           onResend={sendDemoCode}
-          onChangeContact={backToForm}
+          onChangeContact={handleChangeEmail}
           resetKey={otpResetKey}
           hint={
             demoCode ? (
@@ -531,6 +549,7 @@ function NewSignupPage() {
             errors={[emailError, serverEmailError]}
           >
             <input
+              ref={emailInputRef}
               id="signup-email"
               type="email"
               autoComplete="email"
