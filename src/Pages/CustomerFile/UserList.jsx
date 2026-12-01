@@ -936,10 +936,11 @@ function UserList(props) {
     setError("");
   };
   const handleCustomerReAssign = (reuser) => {
-    if (reuser?.customerId) {
+    const reassignCustomerId = reuser?.customerId ?? reuser?.apiCall?.customerId;
+    if (reassignCustomerId) {
       dispatch({
         type: "CUSTOMERDETAILS",
-        payload: { customerId: reuser?.customerId },
+        payload: { customerId: reassignCustomerId },
       });
     }
     setReasignDetail(reuser);

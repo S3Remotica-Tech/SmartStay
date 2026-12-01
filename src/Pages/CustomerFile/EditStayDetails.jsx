@@ -13,6 +13,9 @@ import PropTypes from "prop-types";
 import { CloseCircle } from "iconsax-react";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+
+dayjs.extend(customParseFormat);
 import { JoininDatecustomer } from "../../Redux/Action/LoginAction";
 import {
   datePickerClass,
@@ -391,9 +394,9 @@ function EditStayDetails({ show, handleClose,stayDetais }) {
     )
 }
 EditStayDetails.propTypes = {
-  show: PropTypes.func.isRequired,
+  show: PropTypes.bool.isRequired,
  handleClose: PropTypes.func.isRequired,
-  stayDetais: PropTypes.func.isRequired,
+  stayDetais: PropTypes.object.isRequired,
   
 };
 

@@ -118,9 +118,9 @@ function CheckOut() {
   useEffect(() => {
     if (state.UsersList.GetCheckOutCustomerStatusCode === 200) {
       setCheckOutLoader(false);
-      setCheckOutCustomer(
-        state.UsersList.CheckOutCustomerList?.checkoutCustomers,
-      );
+      const checkoutCustomers =
+        state.UsersList.CheckOutCustomerList?.checkoutCustomers;
+      setCheckOutCustomer(Array.isArray(checkoutCustomers) ? checkoutCustomers : []);
       setTimeout(() => {
         dispatch({ type: "CLEAR_CHECKOUT_CUSTOMER_LIST" });
       }, 10);

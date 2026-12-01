@@ -52,7 +52,7 @@ function BookingModal(props) {
   const [transactionId, setTransactionId] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [dateError, setDateError] = useState("");
-  const [bookingAmount, setBookingAmount] = useState(null);
+  const [bookingAmount, setBookingAmount] = useState("");
   const [amountError, setAmountError] = useState("");
   const [joiningDateError, setJoiningDateError] = useState("");
   const [floorError, setFloorError] = useState("");
@@ -80,12 +80,6 @@ function BookingModal(props) {
       errorRef.current.focus?.();
     }
   }, [bedWarning]);
-  useEffect(() => {
-    if (calendarRef.current) {
-      calendarRef.current.flatpickr.set(options);
-    }
-  }, [joiningDate]);
-
   useEffect(() => {
     if (state.Booking.bookingPhoneError) {
       setFormLoading(false);
@@ -131,16 +125,8 @@ function BookingModal(props) {
     }
   }, [state?.Booking?.statusCodeForAddBooking]);
 
-  const calendarRef = useRef(null);
   const phoneInputRef = useRef(null);
   const EmailInputRef = useRef(null);
-
-  const options = {
-    dateFormat: "Y/m/d",
-
-    defaultDate: joiningDate,
-    minDate: new Date(),
-  };
 
   const handleTransactionId = (e) => {
     setBedWarning("");
@@ -1004,7 +990,7 @@ BookingModal.propTypes = {
   handleCloseAddBooking: PropTypes.func.isRequired,
 
   assignBooking: PropTypes.func.isRequired,
-  show: PropTypes.func.isRequired,
+  show: PropTypes.bool.isRequired,
   onClick: PropTypes.func.isRequired,
   value: PropTypes.func.isRequired,
 

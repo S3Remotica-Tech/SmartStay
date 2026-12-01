@@ -18,7 +18,7 @@ function UserListKyc(props) {
   const handleCloseyc = () => {
     props.setKycDetailForm(false);
     setAadhaarNo('')
-    setOtp('')
+    setOtp(Array(6).fill(""))
   }
 
 
@@ -38,6 +38,14 @@ function UserListKyc(props) {
   };
 
 const handleSubmit = () => {
+    if (!aadhaarNo) {
+      setaadhaarErr("Please Enter Aadhar Number");
+      return;
+    }
+    if (aadhaarNo.length !== 12) {
+      setaadhaarErr("Aadhar Number Must Be 12 Digits");
+      return;
+    }
    
  dispatch({ type: 'KYCVERIFYINGNEW', payload: { customer_id:props.kycuserDetails.ID } })
 
@@ -239,8 +247,8 @@ const handleSubmit = () => {
   )
 }
 UserListKyc.propTypes = {
-  kycuserDetails: PropTypes.func.isRequired,
-  kycdetailsForm: PropTypes.func.isRequired,
+  kycuserDetails: PropTypes.object.isRequired,
+  kycdetailsForm: PropTypes.bool.isRequired,
   setKycDetailForm: PropTypes.func.isRequired,
 };
 export default UserListKyc;
