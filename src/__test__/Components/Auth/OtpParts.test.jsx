@@ -1,4 +1,5 @@
 /* eslint-env vitest */
+/* eslint-disable react/prop-types */
 import React, { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, renderHook } from "@testing-library/react";
