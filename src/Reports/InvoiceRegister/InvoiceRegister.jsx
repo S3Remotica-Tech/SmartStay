@@ -838,6 +838,8 @@ function InvoiceRegister() {
 
   useEffect(() => {
     return () => {
+      // Leaving the page also clears the Consolidated View filters.
+      handleResetConsolidatedFilters();
       dispatch({
         type: "SET_INVOICE_REGISTER_FILTERS",
         payload: {
