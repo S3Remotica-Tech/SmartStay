@@ -84,7 +84,11 @@ import AddTenant from "../PayingGuestFile/AddTenant";
 import DeleteDraftTenant from "../CustomerFile/DeleteDraftTenant";
 import CustomTooltip from "../../Utils/CustomTooltip";
 import DeleteProfile from "./DeleteProfile";
+import AgreementGeneration from "./AgreementGeneration";
+import { DocumentText1 } from "iconsax-react";
 
+
+const isDev = import.meta.env.MODE === "development";
 
 function TenantOverview(props) {
   const state = useSelector((state) => state);
@@ -95,6 +99,7 @@ function TenantOverview(props) {
 
   const [value, setValue] = useState("1");
   const { tenantId } = useParams();
+  const [showAgreementForm, setShowAgreementForm] = useState(false);
 
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -1038,6 +1043,7 @@ function TenantOverview(props) {
   const status = statusConfig[CustomerOverView?.customerCurrentStatus];
 
 
+
   const handleCopyMobile = async () => {
     try {
       await navigator.clipboard.writeText(
@@ -1832,6 +1838,33 @@ function TenantOverview(props) {
             </div>
           </div>
         </div>
+
+        {isDev && (
+          <div className="mx-4 mt-3 flex flex-col items-start justify-between gap-[12px] rounded-[16px] border-[1px] border-solid !border-[#E5E7EB] bg-[#F5F7FF] px-[20px] py-[14px] sm:flex-row sm:items-center">
+            <div className="flex items-center gap-[10px]">
+              <DocumentText1 size={20} color="#222222" />
+              <span className="font-gilroy text-[15px] font-semibold text-[#222222]">
+                Agreement process was pending
+              </span>
+              <span className="inline-flex items-center rounded-full bg-white px-[8px] py-[2px] font-gilroy text-[11px] font-semibold text-[#16A34A]">
+                ↑ 30%
+              </span>
+            </div>
+            <button
+              type="button"
+              data-testid={`tenant-overview-generate-agreement-btn-${CustomerOverView?.customerId}`}
+              onClick={() => setShowAgreementForm(true)}
+              className="h-[40px] whitespace-nowrap rounded-[10px] bg-[#1E45E1] px-[24px] font-gilroy text-[15px] font-medium text-white hover:bg-[#1638BF]"
+            >
+              Generate Agreement
+            </button>
+          </div>
+        )}
+
+        <AgreementGeneration
+          show={isDev && showAgreementForm}
+          onClose={() => setShowAgreementForm(false)}
+        />
 
         <TabContext value={value}>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between w-full max-h-[80px]">
